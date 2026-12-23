@@ -1,8 +1,13 @@
+import PortfolioCards from '@/portfolioComponents/PortfolioCards'
+import PortfolioHeroSection from '@/portfolioComponents/PortfolioHeroSection'
 import React from 'react'
 
 const page = () => {
   return (
-    <div>page</div>
+    <div>
+      <PortfolioHeroSection />
+      <PortfolioCards />
+    </div>
   )
 }
 

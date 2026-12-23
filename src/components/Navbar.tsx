@@ -168,100 +168,28 @@ export default function Navbar() {
             className="hidden lg:flex items-center gap-1 text-sm"
             style={{ color: "var(--text-muted)" }}
           >
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setServicesOpen((prev) => !prev);
-                  setMoreOpen(false);
-                }}
-                className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 hover:text-white transition-colors"
-              >
-                <span>Services</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${
-                    servicesOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {servicesOpen && (
-                <div
-                  className="slab-3d-elevated absolute left-0 mt-3 w-52 p-1.5"
-                  style={{ borderRadius: "var(--radius-card)" }}
-                >
-                  <Link
-                    href="/portfolio"
-                    className="cursor-pointer block px-3 py-2 text-xs hover:bg-white/10"
-                  >
-                    Web Engineering
-                  </Link>
-                  <Link
-                    href="/portfolio"
-                    className="cursor-pointer block px-3 py-2 text-xs hover:bg-white/10"
-                  >
-                    Spatial &amp; AI UI Systems
-                  </Link>
-                </div>
-              )}
-            </div>
+          
 
             <Link
-              href="/portfolio"
+              href="/"
               className="cursor-pointer px-3 py-1.5 transition-colors"
               style={{
                 color:
-                  pathname === "/portfolio"
+                  pathname === "/"
                     ? "var(--accent)"
                     : "var(--text-muted)",
               }}
             >
-              Works
+              Home
             </Link>
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreOpen((prev) => !prev);
-                  setServicesOpen(false);
-                }}
-                className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 hover:text-white transition-colors"
-              >
-                <span>Notes</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${
-                    moreOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {moreOpen && (
-                <div
-                  className="slab-3d-elevated absolute left-0 mt-3 w-44 p-1.5"
-                  style={{ borderRadius: "var(--radius-card)" }}
-                >
-                  <Link
-                    href="/#about"
-                    className="cursor-pointer block px-3 py-2 text-xs hover:bg-white/10"
-                  >
-                    About
-                  </Link>
-                  <Link
-                    href="/#stack"
-                    className="cursor-pointer block px-3 py-2 text-xs hover:bg-white/10"
-                  >
-                    Stack
-                  </Link>
-                </div>
-              )}
-            </div>
+          
 
             <Link
-              href="/#faq"
+              href="/portfolio"
               className="cursor-pointer px-3 py-1.5 hover:text-white transition-colors"
             >
-              FAQ
+             Portfolio
             </Link>
           </div>
         </nav>

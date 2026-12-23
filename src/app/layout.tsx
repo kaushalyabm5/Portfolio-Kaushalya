@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import KernelInspector from "@/components/KernelInspector";
 import { ModeProvider } from "@/context/ModeContext";
+import Footer from "@/components/Footer";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
           <KernelInspector />
           <div className="flex-1">{children}</div>
+          <Footer />
         </ModeProvider>
       </body>
     </html>

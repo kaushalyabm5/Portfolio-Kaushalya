@@ -12,7 +12,7 @@ export default function Hero3DCanvas({ mode }: Hero3DCanvasProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       {/* Subtle ambient glow orbs (CSS GPU-composited) */}
       <div
@@ -44,31 +44,12 @@ export default function Hero3DCanvas({ mode }: Hero3DCanvasProps) {
         }}
       />
 
-      {/* Minimal floating silver "K" mark (SVG + CSS drift) */}
-      <div className="hero-k-float absolute inset-0 flex items-center justify-center opacity-[0.09]">
-        <svg
-          viewBox="0 0 200 220"
-          className="h-[340px] w-[320px] sm:h-[420px] sm:w-[390px]"
-          fill="none"
-        >
-          <path
-            d="M34 24H74V104L142 24H186L114 106L188 196H140L74 116V196H34V24Z"
-            stroke={isKernel ? "rgba(0,255,136,0.55)" : "rgba(226,232,240,0.65)"}
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-
       <style jsx>{`
         .hero-orb-a {
           animation: heroFloatA 11s ease-in-out infinite;
         }
         .hero-orb-b {
           animation: heroFloatB 14s ease-in-out infinite;
-        }
-        .hero-k-float {
-          animation: heroDrift 8s ease-in-out infinite;
         }
         @keyframes heroFloatA {
           0%, 100% {
@@ -86,18 +67,9 @@ export default function Hero3DCanvas({ mode }: Hero3DCanvasProps) {
             transform: translate3d(-24px, -18px, 0) scale(1.05);
           }
         }
-        @keyframes heroDrift {
-          0%, 100% {
-            transform: translate3d(0px, 0px, 0);
-          }
-          50% {
-            transform: translate3d(0px, -10px, 0);
-          }
-        }
         @media (prefers-reduced-motion: reduce) {
           .hero-orb-a,
-          .hero-orb-b,
-          .hero-k-float {
+          .hero-orb-b {
             animation: none;
           }
         }

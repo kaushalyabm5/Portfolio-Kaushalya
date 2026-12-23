@@ -30,9 +30,9 @@ export default function HomeHero() {
 
   return (
     <section
-      className="isolate relative min-h-screen w-full overflow-hidden px-6 pt-28 pb-16 flex items-center justify-center [perspective:1400px]"
+      className="relative min-h-screen w-full px-6 pt-28 pb-16 flex items-center justify-center"
       style={{
-        backgroundColor: "var(--bg)",
+        backgroundColor: "transparent",
         color: "var(--text-primary)",
       }}
     >
@@ -40,20 +40,20 @@ export default function HomeHero() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.82)_100%)]"
+        className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.82)_100%)]"
       />
 
-      <div className="relative z-10 mx-auto max-w-4xl w-full flex flex-col items-center text-center space-y-8">
+      <div className="relative z-10 mx-auto max-w-4xl w-full flex flex-col items-center text-center space-y-8 [perspective:1400px]">
         <h1 className="text-4xl sm:text-6xl md:text-[3.8rem] font-semibold tracking-tight leading-[1.04]">
           {isKernel ? "Building Digital Systems." : "Building Digital Systems."}
         </h1>
 
         <p
-          className="max-w-xl text-sm sm:text-base md:text-[.9rem] leading-relaxed"
+          className="max-w-4xl text-sm sm:text-base md:text-[.9rem] leading-relaxed"
           style={{ color: "var(--text-muted)" }}
         >
           {isKernel
-            ? "Deterministic frontend architecture with low-latency motion and 3D depth."
+            ? "Modern web experiences crafted with spatial depth, clarity, and smooth motion."
             : "Modern web experiences crafted with spatial depth, clarity, and smooth motion."}
         </p>
 
