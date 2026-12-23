@@ -106,7 +106,7 @@ export default function KernelInspector() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setInspectorOpen((prev) => !prev);
+        setInspectorOpen(!inspectorOpen);
       } else if (e.key === "Escape" && inspectorOpen) {
         setInspectorOpen(false);
       }
