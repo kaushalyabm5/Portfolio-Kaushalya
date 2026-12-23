@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Poppins, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import Navbar from "@/components/Navbar";
+import KernelInspector from "@/components/KernelInspector";
+import { ModeProvider } from "@/context/ModeContext";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -8,18 +11,31 @@ const poppins = Poppins({
   variable: "--font-poppins",
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-kernel-mono",
+});
+
 export const metadata: Metadata = {
   title: "Kaushalya | Portfolio",
-  description: "Modern developer portfolio",
+  description: "3D dual-mode AI & software engineering portfolio",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${poppins.variable} h-full antialiased`}
+      data-mode="ambient"
+      className={`${poppins.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ModeProvider>
+          <Navbar />
+          <KernelInspector />
+          <div className="flex-1">{children}</div>
+        </ModeProvider>
+      </body>
     </html>
   );
 }

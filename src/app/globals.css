@@ -1,5 +1,121 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-site);
+  --font-mono: var(--font-kernel-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+:root,
+html[data-mode="ambient"] {
+  --font-site: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --bg: #07080c;
+  --surface: rgba(18, 22, 33, 0.72);
+  --surface-elevated: rgba(25, 30, 45, 0.9);
+  --text-primary: #f5f7fb;
+  --text-muted: #9aa6ba;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(125, 211, 252, 0.45);
+  --accent: #7dd3fc;
+  --accent-contrast: #061018;
+  --glow-color: rgba(56, 189, 248, 0.18);
+  --rim-top: rgba(255, 255, 255, 0.24);
+  --rim-bottom: rgba(0, 0, 0, 0.75);
+  --shadow-3d:
+    0 24px 60px -15px rgba(0, 0, 0, 0.8),
+    0 0 0 1px var(--border-subtle),
+    inset 0 1px 0 var(--rim-top),
+    inset 0 -1px 0 var(--rim-bottom);
+  --blur-strength: 22px;
+  --radius-card: 1.35rem;
+  --radius-pill: 9999px;
+  --ease-mode: cubic-bezier(0.22, 1, 0.36, 1);
+  --speed-mode: 380ms;
+}
+
+html[data-mode="kernel"] {
+  --font-site: var(--font-kernel-mono), ui-monospace, SFMono-Regular, monospace;
+  --bg: #020304;
+  --surface: rgba(7, 12, 10, 0.92);
+  --surface-elevated: rgba(11, 18, 15, 0.97);
+  --text-primary: #e9fff2;
+  --text-muted: #7f9b8c;
+  --border-subtle: rgba(0, 255, 136, 0.28);
+  --border-strong: rgba(0, 255, 136, 0.72);
+  --accent: #00ff88;
+  --accent-contrast: #02130a;
+  --glow-color: rgba(0, 255, 136, 0.14);
+  --rim-top: rgba(0, 255, 136, 0.36);
+  --rim-bottom: rgba(0, 0, 0, 0.92);
+  --shadow-3d:
+    0 18px 40px -10px rgba(0, 0, 0, 0.92),
+    0 0 0 1px var(--border-subtle),
+    inset 0 1px 0 var(--rim-top),
+    inset 0 -2px 0 var(--rim-bottom);
+  --blur-strength: 8px;
+  --radius-card: 0.3rem;
+  --radius-pill: 0.3rem;
+  --ease-mode: cubic-bezier(0.05, 0.9, 0.2, 1);
+  --speed-mode: 120ms;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-site);
+}
+
+body {
+  position: relative;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-site);
+  transition:
+    background-color var(--speed-mode) var(--ease-mode),
+    color var(--speed-mode) var(--ease-mode);
+}
+
+/* Kernel mode: force whole site (Navbar, Hero, Cards, Inspector, future routes) to use kernel font */
+html[data-mode="kernel"],
+html[data-mode="kernel"] body,
+html[data-mode="kernel"] button,
+html[data-mode="kernel"] input,
+html[data-mode="kernel"] textarea,
+html[data-mode="kernel"] select {
+  font-family: var(--font-kernel-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+body::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+}
+
+.slab-3d {
+  background: var(--surface);
+  box-shadow: var(--shadow-3d);
+  backdrop-filter: blur(var(--blur-strength));
+  -webkit-backdrop-filter: blur(var(--blur-strength));
+  transform-style: preserve-3d;
+}
+
+.slab-3d-elevated {
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-3d);
+  backdrop-filter: blur(var(--blur-strength));
+  -webkit-backdrop-filter: blur(var(--blur-strength));
+  transform-style: preserve-3d;
 }
