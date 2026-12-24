@@ -5,36 +5,49 @@ import { useSystemMode } from "@/context/ModeContext";
 import Hero3DCanvas from "@/components/Hero3DCanvas";
 import Tilt3DSurface from "@/components/Tilt3DSurface";
 
-const PORTFOLIO_STATS = [
-  {
-    code: "01",
-    label: "Projects Completed",
-    value: 3,
-    suffix: "+",
-  },
-  {
-    code: "02",
-    label: "Clients Worked With",
-    value: 0,
-    suffix: "+",
-  },
-  {
-    code: "03",
-    label: "Countries Reached",
-    value: 0,
-    suffix: "+",
-  },
-  {
-    code: "04",
-    label: "Years Experience",
-    value: 0,
-    suffix: "+",
-  },
-];
+type PortfolioStats = {
+  projectsCompleted: number;
+  clientsWorkedWith: number;
+  technologiesUsed: number;
+  countriesReached: number;
+};
 
-export default function PortfolioHeroSection() {
+type PortfolioHeroSectionProps = {
+  stats: PortfolioStats;
+};
+
+export default function PortfolioHeroSection({
+  stats,
+}: PortfolioHeroSectionProps) {
   const { mode } = useSystemMode();
   const isKernel = mode === "kernel";
+
+  const PORTFOLIO_STATS = [
+    {
+      code: "01",
+      label: "Projects Completed",
+      value: stats.projectsCompleted,
+      suffix: "+",
+    },
+    {
+      code: "02",
+      label: "Clients Worked With",
+      value: stats.clientsWorkedWith,
+      suffix: "+",
+    },
+    {
+      code: "03",
+      label: "Technologies Used",
+      value: stats.technologiesUsed,
+      suffix: "+",
+    },
+    {
+  code: "04",
+  label: "Countries Reached",
+  value: stats.countriesReached,
+  suffix: "+",
+},
+  ];
 
   return (
     <section
@@ -62,7 +75,6 @@ export default function PortfolioHeroSection() {
           <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-semibold tracking-[-0.055em] leading-[1.05]">
             {isKernel ? (
               <>
-                
                 Portfolio
               </>
             ) : (
@@ -83,7 +95,7 @@ export default function PortfolioHeroSection() {
         {/* 3D Statistics Cards */}
         <div className="mt-16 sm:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-          {PORTFOLIO_STATS.map((stat, index) => (
+          {PORTFOLIO_STATS.map((stat) => (
             <Tilt3DSurface
               key={stat.code}
               depth={24}
@@ -103,9 +115,6 @@ export default function PortfolioHeroSection() {
 
               {/* Card Header */}
               <div className="relative flex items-center justify-between">
-
-                
-
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{
@@ -146,8 +155,6 @@ export default function PortfolioHeroSection() {
                 >
                   {stat.label}
                 </span>
-
-               
               </div>
 
             </Tilt3DSurface>

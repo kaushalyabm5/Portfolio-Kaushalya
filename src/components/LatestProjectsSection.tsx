@@ -3,54 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import p1 from "@/assets/portfolio/p1.jpg";
-import p2 from "@/assets/portfolio/p2.jpg";
-import p3 from "@/assets/portfolio/p3.jpg";
-import p4 from "@/assets/portfolio/p4.jpg";
-import p5 from "@/assets/portfolio/p5.jpg";
-import p6 from "@/assets/portfolio/p6.jpg";
 import { useSystemMode } from "@/context/ModeContext";
 
-const PROJECTS = [
-  {
-    id: "alfred",
-    title: "Alfred AI",
-    tag: "Next.js · PostgreSQL",
-    image: p1,
-  },
-  {
-    id: "avenor",
-    title: "Avenor Concierge",
-    tag: "Luxury Rental UI",
-    image: p2,
-  },
-  {
-    id: "vivid",
-    title: "Vivid.Co",
-    tag: "Salon Platform",
-    image: p3,
-  },
-  {
-    id: "bird-paradise",
-    title: "Bird Paradise Inn",
-    tag: "Hospitality Web",
-    image: p4,
-  },
-  {
-    id: "superbike",
-    title: "Superbike Showroom",
-    tag: "Express · MySQL",
-    image: p5,
-  },
-  {
-    id: "revo",
-    title: "REVO.AI",
-    tag: "Predictive Concept",
-    image: p6,
-  },
-];
+type Project = {
+  id: string;
+  title: string;
+  slug: string;
+  category: string | null;
+  technologies: string[] | null;
+  cover_image_url: string | null;
+};
 
-export default function LatestProjectsSection() {
+type LatestProjectsSectionProps = {
+  projects: Project[];
+};
+
+export default function LatestProjectsSection({
+  projects,
+}: LatestProjectsSectionProps) {
   const { mode } = useSystemMode();
   const isKernel = mode === "kernel";
 
@@ -97,7 +67,6 @@ export default function LatestProjectsSection() {
         {/* Header + 3D Button */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div className="space-y-2">
-            
             <h2 className="text-3xl sm:text-4xl font-normal tracking-tight text-white">
               Latest Projects
             </h2>
@@ -122,44 +91,55 @@ export default function LatestProjectsSection() {
           </Link>
         </div>
 
-        {/* 6 Project Cards Grid */}
+        {/* Latest Published Project Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {PROJECTS.map((project) => (
-            <Link
-              key={project.id}
-              href={`/portfolio/${project.id}`}
-              className="group relative overflow-hidden rounded-2xl bg-[#090909]/85 backdrop-blur-md border border-white/10 transition-all duration-300 hover:-translate-y-1"
-              style={{ borderColor: "rgba(255,255,255,0.1)" }}
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-950">
-                <img
-                  src={
-                    typeof project.image === "string"
-                      ? project.image
-                      : project.image.src
-                  }
-                  alt={project.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent opacity-80" />
-              </div>
+          {projects.map((project) => {
+            const tag =
+              project.technologies?.length
+                ? project.technologies.join(" · ")
+                : project.category || "Project";
 
-              <div className="flex items-center justify-between gap-3 p-4">
-                <div>
-                  <h3 className="text-base font-semibold text-white group-hover:opacity-95">
-                    {project.title}
-                  </h3>
-                  <p className="text-xs font-mono text-neutral-400 mt-0.5">
-                    {project.tag}
-                  </p>
+            return (
+              <Link
+                key={project.id}
+                href={`/portfolio/${project.slug}`}
+                className="group relative overflow-hidden rounded-2xl bg-[#090909]/85 backdrop-blur-md border border-white/10 transition-all duration-300 hover:-translate-y-1"
+                style={{ borderColor: "rgba(255,255,255,0.1)" }}
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-950">
+                  {project.cover_image_url ? (
+                    <img
+                      src={project.cover_image_url}
+                      alt={project.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-sm text-neutral-500">
+                      Project Preview
+                    </div>
+                  )}
+
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent opacity-80" />
                 </div>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  style={{ color: accent }}
-                />
-              </div>
-            </Link>
-          ))}
+
+                <div className="flex items-center justify-between gap-3 p-4">
+                  <div>
+                    <h3 className="text-base font-semibold text-white group-hover:opacity-95">
+                      {project.title}
+                    </h3>
+                    <p className="text-xs font-mono text-neutral-400 mt-0.5">
+                      {tag}
+                    </p>
+                  </div>
+
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    style={{ color: accent }}
+                  />
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

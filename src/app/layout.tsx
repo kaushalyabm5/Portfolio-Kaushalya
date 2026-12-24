@@ -1,10 +1,10 @@
+
 import type { Metadata } from "next";
 import { Poppins, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import KernelInspector from "@/components/KernelInspector";
+
 import { ModeProvider } from "@/context/ModeContext";
-import Footer from "@/components/Footer";
+import SiteShell from "@/components/SiteShell";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -23,7 +23,9 @@ export const metadata: Metadata = {
   description: "3D dual-mode AI & software engineering portfolio",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -32,10 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ModeProvider>
-          <Navbar />
-          <KernelInspector />
-          <div className="flex-1">{children}</div>
-          <Footer />
+          <SiteShell>{children}</SiteShell>
         </ModeProvider>
       </body>
     </html>

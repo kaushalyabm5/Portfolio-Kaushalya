@@ -3,18 +3,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, FolderKanban } from "lucide-react";
 import { useSystemMode } from "@/context/ModeContext";
 
 interface Project {
   id: string;
   title: string;
+  slug: string;
   category: string;
-  tag: string;
-  image: any;
   year: string;
   description: string;
   overview: string;
+  image: string | null;
   technologies: string[];
   features: string[];
   liveUrl: string;
@@ -73,17 +73,29 @@ export default function ProjectDetails({
         </div>
 
         {/* Main Project Image */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border"
+        <div
+          className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border"
           style={{ borderColor: "var(--border-subtle)" }}
         >
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            priority
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 1200px"
-          />
+          {project.image ? (
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              priority
+              unoptimized
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 1200px"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#17131f] to-[#08080c]">
+              <FolderKanban
+                size={60}
+                strokeWidth={1}
+                className="text-white/20"
+              />
+            </div>
+          )}
         </div>
 
         {/* Project Information */}
@@ -106,20 +118,29 @@ export default function ProjectDetails({
               Key Features
             </h2>
 
-            <ul className="mt-5 space-y-4">
-              {project.features.map((feature, index) => (
-                <li
-                  key={index}
-                  className="flex items-start gap-3 text-sm"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  <span style={{ color: "var(--accent)" }}>
-                    0{index + 1}
-                  </span>
-                  {feature}
-                </li>
-              ))}
-            </ul>
+            {project.features.length > 0 ? (
+              <ul className="mt-5 space-y-4">
+                {project.features.map((feature, index) => (
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 text-sm"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    <span style={{ color: "var(--accent)" }}>
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p
+                className="mt-5 text-sm"
+                style={{ color: "var(--text-muted)" }}
+              >
+                No features added yet.
+              </p>
+            )}
           </div>
 
           {/* Project Metadata */}
@@ -130,16 +151,20 @@ export default function ProjectDetails({
               borderColor: "var(--border-subtle)",
             }}
           >
-            <div className="border-b pb-5"
-              style={{ borderColor: "var(--border-subtle)" }}>
+            <div
+              className="border-b pb-5"
+              style={{ borderColor: "var(--border-subtle)" }}
+            >
               <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                 Year
               </p>
               <p className="mt-2 text-sm">{project.year}</p>
             </div>
 
-            <div className="border-b py-5"
-              style={{ borderColor: "var(--border-subtle)" }}>
+            <div
+              className="border-b py-5"
+              style={{ borderColor: "var(--border-subtle)" }}
+            >
               <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                 Technologies
               </p>
@@ -169,6 +194,19 @@ export default function ProjectDetails({
                 style={{ color: "var(--accent)" }}
               >
                 View Live Project
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            )}
+
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex items-center gap-2 text-sm font-medium"
+                style={{ color: "var(--text-muted)" }}
+              >
+                View Source Code
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             )}
