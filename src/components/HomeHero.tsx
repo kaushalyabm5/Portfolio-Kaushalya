@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -6,25 +7,19 @@ import { useSystemMode } from "@/context/ModeContext";
 import Hero3DCanvas from "@/components/Hero3DCanvas";
 import Tilt3DSurface from "@/components/Tilt3DSurface";
 
-const LATEST_PROJECTS = [
-  {
-    code: "01",
-    name: "Alfred AI",
-    summary: "Productivity & reflection web app",
-  },
-  {
-    code: "02",
-    name: "Avenor Concierge",
-    summary: "Luxury chauffeur & booking UI",
-  },
-  {
-    code: "03",
-    name: "Vivid.Co",
-    summary: "Editorial salon commerce platform",
-  },
-];
+type Project = {
+  id: string;
+  title: string;
+  slug: string;
+  short_description: string | null;
+  category: string | null;
+};
 
-export default function HomeHero() {
+type HomeHeroProps = {
+  projects: Project[];
+};
+
+export default function HomeHero({ projects }: HomeHeroProps) {
   const { mode, setInspectorOpen } = useSystemMode();
   const isKernel = mode === "kernel";
 
@@ -93,6 +88,7 @@ export default function HomeHero() {
             >
               Latest Projects
             </h2>
+
             <Link
               href="/portfolio"
               className="cursor-pointer text-xs transition-opacity hover:opacity-80"
@@ -103,31 +99,33 @@ export default function HomeHero() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            {LATEST_PROJECTS.map((project) => (
+            {projects.map((project, index) => (
               <Tilt3DSurface
-                key={project.code}
+                key={project.id}
                 depth={16}
                 className="slab-3d p-4"
                 style={{ borderRadius: "var(--radius-card)" }}
               >
                 <Link
-                  href="/portfolio"
+                  href={`/portfolio/${project.slug}`}
                   className="cursor-pointer block space-y-1.5"
                 >
                   <div
                     className="text-[11px]"
                     style={{ color: "var(--accent)" }}
                   >
-                    {project.code}
+                    {String(index + 1).padStart(2, "0")}
                   </div>
+
                   <div className="text-sm font-semibold text-white">
-                    {project.name}
+                    {project.title}
                   </div>
+
                   <p
                     className="text-xs leading-snug"
                     style={{ color: "var(--text-muted)" }}
                   >
-                    {project.summary}
+                    {project.short_description || project.category || "Selected project"}
                   </p>
                 </Link>
               </Tilt3DSurface>

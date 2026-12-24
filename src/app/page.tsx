@@ -10,20 +10,25 @@ export default async function HomePage() {
 
   const { data: projects, error } = await supabase
     .from('projects')
-    .select('id, title, slug, category, technologies, cover_image_url')
+    .select(
+      'id, title, slug, category, short_description, technologies, cover_image_url'
+    )
     .eq('status', 'published')
     .order('created_at', { ascending: false })
     .limit(6)
 
-  if (error) {
-    console.error('Latest projects fetch error:', error)
-  }
+  if (error) console.error('Latest projects fetch error:', error)
+
+  const publishedProjects = projects ?? []
 
   return (
     <div>
-      <HomeHero />
+      <HomeHero projects={publishedProjects.slice(0, 3)} />
+
       <AboutSection />
-      <LatestProjectsSection projects={projects ?? []} />
+
+      <LatestProjectsSection projects={publishedProjects} />
+
       <CtaSection />
     </div>
   )
