@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/server'
+import { BetaAnalyticsDataClient } from "@google-analytics/data";
 
 function StatCard({
   title,
@@ -73,6 +74,35 @@ export default async function AdminDashboardPage() {
     .order('updated_at', { ascending: false })
     .limit(5)
 
+
+      // Google Analytics - Total Visitors
+  let analyticsVisitors: number | string = "—";
+
+  try {
+    const propertyId = process.env.GOOGLE_ANALYTICS_PROPERTY_ID;
+
+    if (propertyId) {
+      const analyticsClient = new BetaAnalyticsDataClient();
+
+      const [response] = await analyticsClient.runReport({
+        property: `properties/${propertyId}`,
+        dateRanges: [
+          {
+            startDate: "30daysAgo",
+            endDate: "today",
+          },
+        ],
+        metrics: [{ name: "totalUsers" }],
+      });
+
+      analyticsVisitors = Number(
+        response.rows?.[0]?.metricValues?.[0]?.value ?? 0
+      );
+    }
+  } catch (error) {
+    console.error("Dashboard Analytics Error:", error);
+  }
+
   const stats = [
     {
       title: 'Published Projects',
@@ -86,10 +116,10 @@ export default async function AdminDashboardPage() {
       description: 'Waiting to be published',
       icon: Layers3,
     },
-    {
+        {
       title: 'Website Visitors',
-      value: '—',
-      description: 'Analytics integration pending',
+      value: analyticsVisitors,
+      description: 'Total users in the last 30 days',
       icon: Globe,
     },
   ]
