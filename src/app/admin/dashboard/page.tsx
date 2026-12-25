@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 
 import { createClient } from '@/lib/supabase/server'
-import { BetaAnalyticsDataClient } from "@google-analytics/data";
+import { getGoogleAnalyticsClient } from "@/lib/google-analytics";
 
 function StatCard({
   title,
@@ -82,7 +82,7 @@ export default async function AdminDashboardPage() {
     const propertyId = process.env.GOOGLE_ANALYTICS_PROPERTY_ID;
 
     if (propertyId) {
-      const analyticsClient = new BetaAnalyticsDataClient();
+     const analyticsClient = getGoogleAnalyticsClient();
 
       const [response] = await analyticsClient.runReport({
         property: `properties/${propertyId}`,

@@ -1,11 +1,11 @@
 
 import { NextResponse } from "next/server";
-import { BetaAnalyticsDataClient } from "@google-analytics/data";
+import { getGoogleAnalyticsClient } from "@/lib/google-analytics";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
-const analyticsClient = new BetaAnalyticsDataClient();
+
 
 function getRows(response: any) {
   return (response.rows ?? []).map((row: any) => ({
@@ -51,6 +51,8 @@ export async function GET() {
     if (!propertyId) {
       throw new Error("Google Analytics Property ID is missing");
     }
+
+    const analyticsClient = getGoogleAnalyticsClient();
 
     const property = `properties/${propertyId}`;
 
