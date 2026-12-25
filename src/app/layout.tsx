@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import { Poppins, JetBrains_Mono } from "next/font/google";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 
 import { ModeProvider } from "@/context/ModeContext";
@@ -36,6 +37,8 @@ export default function RootLayout({
         <ModeProvider>
           <SiteShell>{children}</SiteShell>
         </ModeProvider>
+
+        <GoogleAnalytics gaId="G-64C5SB2WZ8" />
       </body>
     </html>
   );
