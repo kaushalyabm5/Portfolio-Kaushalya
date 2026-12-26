@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, CheckCircle2, Send, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Send,
+  X,
+  AlertCircle,
+} from "lucide-react";
 import { useSystemMode } from "@/context/ModeContext";
+import { createClient } from "@/lib/supabase/client";
 
 export default function CtaSection() {
   const { mode } = useSystemMode();
@@ -10,10 +17,13 @@ export default function CtaSection() {
 
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
   const [form, setForm] = useState({
     name: "",
     email: "",
-    projectType: "Web / Frontend Build",
+    projectType: "Web Development (Frontend)",
     message: "",
   });
 
@@ -21,7 +31,7 @@ export default function CtaSection() {
     if (!open) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !isSubmitting) {
         setOpen(false);
       }
     };
@@ -34,34 +44,75 @@ export default function CtaSection() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, isSubmitting]);
 
   const accent = isKernel ? "#00ff88" : "#7dd3fc";
+
   const accentSoft = isKernel
     ? "rgba(0, 255, 136, 0.14)"
     : "rgba(125, 211, 252, 0.14)";
+
   const glowColor = isKernel
     ? "rgba(0, 255, 136, 0.28)"
     : "rgba(125, 211, 252, 0.26)";
 
   const handleOpen = () => {
     setSubmitted(false);
+    setSubmitError("");
     setOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from("contact_messages")
+        .insert({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          project_type: form.projectType,
+          message: form.message.trim(),
+        });
+
+      if (error) {
+        console.error("Contact form submission failed:", error.message);
+        setSubmitError(
+          "We couldn't send your message. Please try again."
+        );
+        return;
+      }
+
+      setSubmitted(true);
+    } catch (error) {
+      console.error("Unexpected contact form error:", error);
+      setSubmitError(
+        "Something went wrong. Please check your connection and try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleResetAndClose = () => {
+    if (isSubmitting) return;
+
     setForm({
       name: "",
       email: "",
-      projectType: "Web / Frontend Build",
+      projectType: "Web Development (Frontend)",
       message: "",
     });
+
     setSubmitted(false);
+    setSubmitError("");
     setOpen(false);
   };
 
@@ -70,7 +121,7 @@ export default function CtaSection() {
       id="contact"
       className="relative w-full bg-transparent py-28 px-6 text-[#f5f5f5]"
     >
-      {/* Clean CTA Block */}
+      {/* CTA Section */}
       <div className="mx-auto max-w-4xl rounded-3xl bg-[#090909]/85 backdrop-blur-md border border-white/10 px-6 py-14 sm:px-12 text-center space-y-5">
         <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-neutral-400">
           <span
@@ -120,14 +171,16 @@ export default function CtaSection() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="contact-modal-title"
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          onClick={() => {
+            if (!isSubmitting) setOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-3xl bg-[#0a0a0a] border border-white/15 p-6 sm:p-8 text-left shadow-2xl"
+            className="relative w-full max-w-lg rounded-3xl bg-[#0a0a0a] border border-white/15 p-5 sm:p-7 text-left shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-4 mb-6">
+            <div className="flex items-start justify-between gap-4 mb-5">
               <div>
                 <div
                   className="text-[11px] font-mono uppercase tracking-[0.18em] mb-1"
@@ -135,6 +188,7 @@ export default function CtaSection() {
                 >
                   Contact
                 </div>
+
                 <h3
                   id="contact-modal-title"
                   className="text-xl font-semibold text-white"
@@ -145,78 +199,98 @@ export default function CtaSection() {
 
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  if (!isSubmitting) setOpen(false);
+                }}
+                disabled={isSubmitting}
                 aria-label="Close modal"
-                className="cursor-pointer rounded-full border border-white/10 bg-white/5 p-2 text-neutral-300 transition-colors hover:border-white/25 hover:text-white"
+                className="cursor-pointer rounded-full border border-white/10 bg-white/5 p-2 text-neutral-300 transition-colors hover:border-white/25 hover:text-white disabled:opacity-40"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {submitted ? (
-              <div className="py-6 text-center space-y-4">
+              <div className="py-7 text-center space-y-4">
                 <CheckCircle2
-                  className="mx-auto h-10 w-10"
+                  className="mx-auto h-12 w-12"
                   style={{ color: accent }}
                 />
-                <div className="space-y-1">
-                  <p className="text-base font-semibold text-white">
-                    Message ready
+
+                <div className="space-y-2">
+                  <p className="text-lg font-semibold text-white">
+                    Message sent successfully!
                   </p>
-                  <p className="text-sm text-neutral-400">
-                    Thanks, {form.name || "there"}. Hook this form to your API
-                    route, Resend, or Formspree endpoint to deliver messages.
+
+                  <p className="text-sm text-neutral-400 leading-relaxed">
+                    Thank you, {form.name}. Your message has been received.
+                    I&apos;ll get back to you as soon as possible.
                   </p>
                 </div>
+
                 <button
                   type="button"
                   onClick={handleResetAndClose}
-                  className="cursor-pointer inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10"
+                  className="cursor-pointer inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
                 >
                   Done
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-mono text-neutral-400">
-                      Name
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      value={form.name}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, name: e.target.value }))
-                      }
-                      placeholder="Your name"
-                      className="w-full rounded-xl border border-white/10 bg-[#111111] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition-colors focus:border-white/30"
-                    />
-                  </label>
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-mono text-neutral-400">
+                    Name
+                  </span>
 
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-mono text-neutral-400">
-                      Email
-                    </span>
-                    <input
-                      type="email"
-                      required
-                      value={form.email}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, email: e.target.value }))
-                      }
-                      placeholder="you@example.com"
-                      className="w-full rounded-xl border border-white/10 bg-[#111111] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition-colors focus:border-white/30"
-                    />
-                  </label>
-                </div>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    autoComplete="name"
+                    value={form.name}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        name: e.target.value,
+                      }))
+                    }
+                    placeholder="Your name"
+                    className="w-full rounded-xl border border-white/10 bg-[#111111] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition-colors focus:border-white/30"
+                  />
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-mono text-neutral-400">
+                    Email
+                  </span>
+
+                  <input
+                    type="email"
+                    required
+                    minLength={5}
+                    maxLength={254}
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        email: e.target.value,
+                      }))
+                    }
+                    placeholder="you@example.com"
+                    className="w-full rounded-xl border border-white/10 bg-[#111111] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition-colors focus:border-white/30"
+                  />
+                </label>
 
                 <label className="block space-y-1.5">
                   <span className="text-xs font-mono text-neutral-400">
                     Project Type
                   </span>
+
                   <select
+                    required
                     value={form.projectType}
                     onChange={(e) =>
                       setForm((prev) => ({
@@ -224,18 +298,23 @@ export default function CtaSection() {
                         projectType: e.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-white/10 bg-[#111111] px-3.5 py-2.5 text-sm text-white outline-none transition-colors focus:border-white/30"
+                    className="w-full rounded-xl border border-white/10 bg-[#111111] px-4 py-2.5 text-sm text-white outline-none transition-colors focus:border-white/30"
                   >
-                    <option value="Web / Frontend Build">
-                      Web / Frontend Build
+                    <option value="Web Development (Frontend)">
+                      Web Development (Frontend)
                     </option>
-                    <option value="Next.js Full-Stack App">
-                      Next.js Full-Stack App
+
+                    <option value="Web Development (Backend)">
+                      Web Development (Backend)
                     </option>
-                    <option value="UI Redesign / Polish">
-                      UI Redesign / Polish
+
+                    <option value="Web Development (Fullstack)">
+                      Web Development (Fullstack)
                     </option>
-                    <option value="Other">Other</option>
+
+                    <option value="Other Project">
+                      Other Project
+                    </option>
                   </select>
                 </label>
 
@@ -243,30 +322,52 @@ export default function CtaSection() {
                   <span className="text-xs font-mono text-neutral-400">
                     Message
                   </span>
+
                   <textarea
                     required
-                    rows={4}
+                    minLength={5}
+                    maxLength={5000}
+                    rows={3}
                     value={form.message}
                     onChange={(e) =>
-                      setForm((prev) => ({ ...prev, message: e.target.value }))
+                      setForm((prev) => ({
+                        ...prev,
+                        message: e.target.value,
+                      }))
                     }
-                    placeholder="Tell me about what you're building..."
-                    className="w-full resize-none rounded-xl border border-white/10 bg-[#111111] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition-colors focus:border-white/30"
+                    placeholder="Tell me about your project or idea..."
+                    className="w-full resize-none rounded-xl border border-white/10 bg-[#111111] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none transition-colors focus:border-white/30"
                   />
+
+                  <span className="block text-right text-[11px] text-neutral-500">
+                    {form.message.length}/5000
+                  </span>
                 </label>
 
-                <div className="flex items-center justify-end gap-3 pt-2">
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="cursor-pointer rounded-full border border-white/10 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:text-white"
+                    disabled={isSubmitting}
+                    className="cursor-pointer rounded-full border border-white/10 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:text-white disabled:opacity-40"
                   >
                     Cancel
                   </button>
 
                   <button
                     type="submit"
-                    className="slab-3d cursor-pointer inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
+                    disabled={isSubmitting}
+                    className="slab-3d cursor-pointer inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                     style={{
                       borderRadius: "var(--radius-pill, 9999px)",
                       background: `linear-gradient(180deg, ${accentSoft} 0%, rgba(10, 10, 10, 0.92) 100%)`,
@@ -276,7 +377,10 @@ export default function CtaSection() {
                     }}
                   >
                     <Send className="h-4 w-4" style={{ color: accent }} />
-                    <span>Send Message</span>
+
+                    <span>
+                      {isSubmitting ? "Sending..." : "Send Message"}
+                    </span>
                   </button>
                 </div>
               </form>

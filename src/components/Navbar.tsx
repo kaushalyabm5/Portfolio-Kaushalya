@@ -1,19 +1,23 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ChevronDown,
   LogIn,
+  LogOut,
   Menu,
   X,
   ArrowUpRight,
   Sparkles,
   Cpu,
   Globe,
+  UserRound,
+  ChevronDown,
 } from "lucide-react";
 import { useSystemMode, SystemMode } from "@/context/ModeContext";
+import { createClient } from "@/lib/supabase/client";
 
 function formatLocationFromTimeZone(tz: string): string {
   const known: Record<string, string> = {
@@ -31,7 +35,9 @@ function formatLocationFromTimeZone(tz: string): string {
     "Europe/Amsterdam": "Amsterdam, NL",
     "Australia/Sydney": "Sydney, AU",
   };
+
   if (known[tz]) return known[tz];
+
   const part = tz.split("/").pop() || tz;
   return part.replace(/_/g, " ");
 }
@@ -40,29 +46,125 @@ export default function Navbar() {
   const pathname = usePathname();
   const { mode, setMode, setInspectorOpen } = useSystemMode();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const supabase = createClient();
 
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [timeZone, setTimeZone] = useState("Asia/Colombo");
   const [locationLabel, setLocationLabel] = useState("Colombo, LK");
   const [timeText, setTimeText] = useState("");
 
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  // Google Authentication State
+  useEffect(() => {
+    let mounted = true;
+
+    const getCurrentUser = async () => {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (!mounted) return;
+
+      if (error) {
+        console.error("Unable to get session:", error.message);
+        return;
+      }
+
+      setUserEmail(data.session?.user?.email ?? null);
+    };
+
+    getCurrentUser();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user?.email ?? null);
+
+      if (!session?.user) {
+        setProfileMenuOpen(false);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, [supabase]);
+
+  // Close Profile Dropdown When Clicking Outside
+  useEffect(() => {
+    const handleOutsideClick = (event: PointerEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+    };
+  }, []);
+
+  // Google Sign In / Sign Out
+  const handleAuth = async () => {
+    if (authLoading) return;
+
+    setAuthLoading(true);
+
+    try {
+      if (userEmail) {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+          console.error("Sign out failed:", error.message);
+        } else {
+          setProfileMenuOpen(false);
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback`,
+          },
+        });
+
+        if (error) {
+          console.error("Google sign in failed:", error.message);
+        }
+      }
+    } catch (error) {
+      console.error("Authentication error:", error);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Detect User Location
   useEffect(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
       if (tz) {
         setTimeZone(tz);
         setLocationLabel(formatLocationFromTimeZone(tz));
       }
     } catch {
-      // fallback stays Asia/Colombo
+      // Fallback stays Asia/Colombo
     }
   }, []);
 
+  // Live Clock
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
+
       try {
         setTimeText(
           now.toLocaleTimeString([], {
@@ -82,17 +184,21 @@ export default function Navbar() {
         );
       }
     };
+
     updateClock();
-    const timer = setInterval(updateClock, 1_000);
+
+    const timer = setInterval(updateClock, 1000);
+
     return () => clearInterval(timer);
   }, [timeZone]);
 
+  // Close Mobile Menu on Navigation
   useEffect(() => {
     setMobileOpen(false);
-    setServicesOpen(false);
-    setMoreOpen(false);
+    setProfileMenuOpen(false);
   }, [pathname]);
 
+  // System Mode Switcher
   const ModeSwitcher = ({ compact = false }: { compact?: boolean }) => (
     <div
       role="group"
@@ -102,6 +208,7 @@ export default function Navbar() {
     >
       {(["ambient", "kernel"] as SystemMode[]).map((item) => {
         const active = mode === item;
+
         return (
           <button
             key={item}
@@ -109,12 +216,16 @@ export default function Navbar() {
             onClick={() => setMode(item)}
             aria-pressed={active}
             className={`cursor-pointer inline-flex items-center gap-1.5 font-medium uppercase tracking-wider transition-all active:translate-y-[1px] ${
-              compact ? "px-2.5 py-1 text-[10px]" : "px-3.5 py-1.5 text-[11px]"
+              compact
+                ? "px-2.5 py-1 text-[10px]"
+                : "px-3.5 py-1.5 text-[11px]"
             }`}
             style={{
               borderRadius: "var(--radius-pill)",
               backgroundColor: active ? "var(--accent)" : "transparent",
-              color: active ? "var(--accent-contrast)" : "var(--text-muted)",
+              color: active
+                ? "var(--accent-contrast)"
+                : "var(--text-muted)",
               boxShadow: active
                 ? "0 6px 18px -4px var(--glow-color), inset 0 1px 0 rgba(255,255,255,0.45)"
                 : "inset 0 1px 3px rgba(0,0,0,0.45)",
@@ -125,6 +236,7 @@ export default function Navbar() {
             ) : (
               <Cpu className="h-3 w-3" />
             )}
+
             <span>{item}</span>
           </button>
         );
@@ -132,9 +244,146 @@ export default function Navbar() {
     </div>
   );
 
+  // Authentication Button / Profile Dropdown
+  const AuthButton = ({ mobile = false }: { mobile?: boolean }) => (
+    <div className="relative inline-flex" ref={profileMenuRef}>
+      {!userEmail ? (
+        <button
+          type="button"
+          onClick={handleAuth}
+          disabled={authLoading}
+          title="Sign in with Google"
+          className={
+            mobile
+              ? "cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
+              : "cursor-pointer slab-3d inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap hover:brightness-110 active:translate-y-[1px] disabled:opacity-50"
+          }
+          style={{
+            color: mobile
+              ? "var(--accent-contrast)"
+              : "var(--text-primary)",
+            backgroundColor: mobile ? "var(--accent)" : undefined,
+            borderRadius: "var(--radius-pill)",
+          }}
+        >
+          <LogIn className="h-4 w-4 opacity-80" />
+
+          <span>
+            {authLoading ? "Please wait..." : "Sign In"}
+          </span>
+        </button>
+      ) : (
+        <>
+          {/* Profile Icon */}
+          <button
+            type="button"
+            onClick={() => setProfileMenuOpen((prev) => !prev)}
+            disabled={authLoading}
+            aria-label="Open account menu"
+            aria-expanded={profileMenuOpen}
+            title="Account menu"
+            className={`cursor-pointer inline-flex items-center justify-center gap-2 transition-all hover:brightness-110 active:translate-y-[1px] disabled:opacity-50 ${
+              mobile
+                ? "px-3 py-2"
+                : "slab-3d px-3.5 py-2.5"
+            }`}
+            style={{
+              color: mobile
+                ? "var(--accent-contrast)"
+                : "var(--text-primary)",
+              backgroundColor: mobile ? "var(--accent)" : undefined,
+              borderRadius: "var(--radius-pill)",
+            }}
+          >
+            <UserRound className="h-4 w-4" />
+
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                profileMenuOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {/* Profile Dropdown */}
+          {profileMenuOpen && (
+            <div
+              className="absolute right-0 top-full mt-3 w-64 slab-3d-elevated p-3 z-[60] animate-in fade-in slide-in-from-top-2 duration-200"
+              style={{
+                borderRadius: "var(--radius-card)",
+                backgroundColor: "var(--surface-elevated)",
+                border: "1px solid var(--border-subtle)",
+                boxShadow: "0 16px 45px rgba(0,0,0,0.25)",
+              }}
+            >
+              {/* Account Information */}
+              <div className="flex items-center gap-3 px-2 py-3">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center"
+                  style={{
+                    backgroundColor: "var(--accent)",
+                    color: "var(--accent-contrast)",
+                    borderRadius: "var(--radius-pill)",
+                  }}
+                >
+                  <UserRound className="h-5 w-5" />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p
+                    className="text-[10px] font-semibold uppercase tracking-wider mb-1"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    Signed in as
+                  </p>
+
+                  <p
+                    className="text-sm font-medium truncate"
+                    style={{ color: "var(--text-primary)" }}
+                    title={userEmail}
+                  >
+                    {userEmail}
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className="my-2"
+                style={{
+                  borderTop: "1px solid var(--border-subtle)",
+                }}
+              />
+
+              {/* Sign Out */}
+              <button
+                type="button"
+                onClick={handleAuth}
+                disabled={authLoading}
+                className="cursor-pointer flex w-full items-center gap-2.5 px-3 py-2.5 text-sm font-medium transition-colors hover:bg-white/10 disabled:opacity-50"
+                style={{
+                  color: "var(--text-primary)",
+                  borderRadius: "var(--radius-lg)",
+                }}
+              >
+                <LogOut
+                  className="h-4 w-4"
+                  style={{ color: "var(--accent)" }}
+                />
+
+                <span>
+                  {authLoading ? "Signing out..." : "Sign Out"}
+                </span>
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+
   return (
     <header className="fixed top-4 inset-x-0 z-50 px-4 sm:px-6 [perspective:1200px]">
       <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
+        {/* Main Navigation */}
         <nav
           aria-label="Primary Navigation"
           className="slab-3d flex items-center px-3.5 py-2"
@@ -156,6 +405,7 @@ export default function Navbar() {
             >
               K
             </span>
+
             <span>Kaushalya</span>
           </Link>
 
@@ -168,8 +418,6 @@ export default function Navbar() {
             className="hidden lg:flex items-center gap-1 text-sm"
             style={{ color: "var(--text-muted)" }}
           >
-          
-
             <Link
               href="/"
               className="cursor-pointer px-3 py-1.5 transition-colors"
@@ -183,30 +431,46 @@ export default function Navbar() {
               Home
             </Link>
 
-          
-
             <Link
               href="/portfolio"
               className="cursor-pointer px-3 py-1.5 hover:text-white transition-colors"
+              style={{
+                color:
+                  pathname.startsWith("/portfolio")
+                    ? "var(--accent)"
+                    : undefined,
+              }}
             >
-             Portfolio
+              Portfolio
             </Link>
           </div>
         </nav>
 
+        {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-3">
-          {/* Auto Location + Live Seconds Time (Read-only) */}
+          {/* Location + Live Clock */}
           <div
             className="hidden xl:inline-flex items-center gap-2 text-xs pr-1 whitespace-nowrap"
             style={{ color: "var(--text-muted)" }}
             title={timeZone}
           >
-            <Globe className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
-            <span style={{ color: "var(--text-primary)" }}>{locationLabel}</span>
+            <Globe
+              className="h-3.5 w-3.5"
+              style={{ color: "var(--accent)" }}
+            />
+
+            <span style={{ color: "var(--text-primary)" }}>
+              {locationLabel}
+            </span>
+
             <span className="opacity-45">•</span>
-            <span className="tabular-nums">{timeText || "3:52:00 PM"}</span>
+
+            <span className="tabular-nums">
+              {timeText || "3:52:00 PM"}
+            </span>
           </div>
 
+          {/* Current System Mode */}
           <div
             className="hidden 2xl:flex items-center gap-1.5 text-xs pr-0.5"
             style={{ color: "var(--accent)" }}
@@ -215,25 +479,20 @@ export default function Navbar() {
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: "var(--accent)" }}
             />
-            <span>{mode === "kernel" ? "KERNEL.3D" : "AMBIENT.3D"}</span>
+
+            <span>
+              {mode === "kernel" ? "KERNEL.3D" : "AMBIENT.3D"}
+            </span>
+
             <ArrowUpRight className="h-3.5 w-3.5 opacity-75" />
           </div>
 
           <ModeSwitcher />
 
-          <Link
-            href="/login"
-            className="cursor-pointer slab-3d inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap hover:brightness-110 active:translate-y-[1px]"
-            style={{
-              color: "var(--text-primary)",
-              borderRadius: "var(--radius-pill)",
-            }}
-          >
-            <LogIn className="h-4 w-4 opacity-80" />
-            <span>Sign in</span>
-          </Link>
+          <AuthButton />
         </div>
 
+        {/* Mobile Menu Toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -245,42 +504,66 @@ export default function Navbar() {
             borderRadius: "var(--radius-pill)",
           }}
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
         </button>
       </div>
 
+      {/* Mobile Navigation */}
       {mobileOpen && (
         <div
           className="slab-3d-elevated md:hidden mx-auto mt-2.5 max-w-7xl p-4 space-y-3"
           style={{ borderRadius: "var(--radius-card)" }}
         >
+          {/* Location + Clock */}
           <div className="flex items-center justify-between px-3 py-2 text-xs rounded-lg bg-white/5">
             <span className="inline-flex items-center gap-1.5">
-              <Globe className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
+              <Globe
+                className="h-3.5 w-3.5"
+                style={{ color: "var(--accent)" }}
+              />
+
               {locationLabel}
             </span>
-            <span className="tabular-nums font-mono">{timeText || "3:52:00 PM"}</span>
+
+            <span className="tabular-nums font-mono">
+              {timeText || "3:52:00 PM"}
+            </span>
           </div>
 
+          {/* Navigation Links */}
           <div className="flex flex-col gap-1 text-sm">
+            <Link
+              href="/"
+              className="cursor-pointer px-3 py-2.5 hover:bg-white/10"
+            >
+              Home
+            </Link>
+
             <Link
               href="/portfolio"
               className="cursor-pointer px-3 py-2.5 hover:bg-white/10"
             >
               Works / Portfolio
             </Link>
+
             <Link
               href="/#about"
               className="cursor-pointer px-3 py-2.5 hover:bg-white/10"
             >
               About
             </Link>
+
             <Link
               href="/#faq"
               className="cursor-pointer px-3 py-2.5 hover:bg-white/10"
             >
               FAQ
             </Link>
+
             <button
               type="button"
               onClick={() => {
@@ -294,23 +577,16 @@ export default function Navbar() {
             </button>
           </div>
 
+          {/* Mobile Actions */}
           <div
             className="pt-3 flex items-center justify-between gap-2"
-            style={{ borderTop: "1px solid var(--border-subtle)" }}
+            style={{
+              borderTop: "1px solid var(--border-subtle)",
+            }}
           >
             <ModeSwitcher compact />
-            <Link
-              href="/login"
-              className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
-              style={{
-                backgroundColor: "var(--accent)",
-                color: "var(--accent-contrast)",
-                borderRadius: "var(--radius-pill)",
-              }}
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              <span>Sign in</span>
-            </Link>
+
+            <AuthButton mobile />
           </div>
         </div>
       )}

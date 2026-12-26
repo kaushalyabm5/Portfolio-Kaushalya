@@ -26,8 +26,20 @@ export default async function DashboardLayout({
     redirect('/admin/login')
   }
 
+  const { count, error: unreadError } = await supabase
+    .from('contact_messages')
+    .select('*', { count: 'exact', head: true })
+    .eq('status', 'unread')
+
+  if (unreadError) {
+    console.error('Initial unread count error:', unreadError)
+  }
+
   return (
-    <DashboardSidebar email={profile.email}>
+    <DashboardSidebar
+      email={profile.email}
+      unreadCount={count ?? 0}
+    >
       {children}
     </DashboardSidebar>
   )
