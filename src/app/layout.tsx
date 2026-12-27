@@ -30,9 +30,26 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-mode="kernal"
+      data-mode="kernel"
       className={`${poppins.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+            try {
+              const saved = localStorage.getItem("kaushalya-system-mode");
+
+              document.documentElement.dataset.mode =
+                saved === "ambient" || saved === "kernel"
+                  ? saved
+                  : "kernel";
+            } catch {
+              document.documentElement.dataset.mode = "kernel";
+            }
+          `,
+        }}
+      />
+
       <body className="min-h-full flex flex-col">
         <ModeProvider>
           <SiteShell>{children}</SiteShell>

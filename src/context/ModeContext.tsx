@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -24,12 +25,13 @@ const ModeContext = createContext<ModeContextValue | null>(null);
 const STORAGE_KEY = "kaushalya-system-mode";
 
 export function ModeProvider({ children }: { children: ReactNode }) {
-  const [mode, setModeState] = useState<SystemMode>("ambient");
+  const [mode, setModeState] = useState<SystemMode>("kernel");
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
 
   const applyModeToDom = useCallback((nextMode: SystemMode) => {
     document.documentElement.dataset.mode = nextMode;
+
     try {
       window.localStorage.setItem(STORAGE_KEY, nextMode);
     } catch {
@@ -38,15 +40,18 @@ export function ModeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    let initial: SystemMode = "ambient";
+    let initial: SystemMode = "kernel";
+
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
+
       if (saved === "ambient" || saved === "kernel") {
         initial = saved;
       }
     } catch {
       // ignore storage errors
     }
+
     setModeState(initial);
     applyModeToDom(initial);
   }, [applyModeToDom]);
@@ -54,6 +59,7 @@ export function ModeProvider({ children }: { children: ReactNode }) {
   const setMode = useCallback(
     (nextMode: SystemMode) => {
       if (nextMode === mode) return;
+
       setIsTransitioning(true);
 
       setTimeout(() => {
@@ -84,7 +90,9 @@ export function ModeProvider({ children }: { children: ReactNode }) {
         setInspectorOpen(false);
       }
     };
+
     window.addEventListener("keydown", onKeyDown);
+
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [toggleMode]);
 
@@ -118,8 +126,10 @@ export function ModeProvider({ children }: { children: ReactNode }) {
 
 export function useSystemMode() {
   const ctx = useContext(ModeContext);
+
   if (!ctx) {
     throw new Error("useSystemMode must be used inside ModeProvider");
   }
+
   return ctx;
 }
