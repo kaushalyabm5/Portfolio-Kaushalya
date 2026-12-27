@@ -122,7 +122,7 @@ export default function CtaSection() {
       className="relative w-full bg-transparent py-28 px-6 text-[#f5f5f5]"
     >
       {/* CTA Section */}
-      <div className="mx-auto max-w-4xl rounded-3xl bg-[#090909]/85 backdrop-blur-md border border-white/10 px-6 py-14 sm:px-12 text-center space-y-5">
+      <div className="mx-auto max-w-4xl rounded-3xl bg-[#090909]/0 backdrop-blur-md border border-white/10 px-6 py-14 sm:px-12 text-center space-y-5">
         <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-neutral-400">
           <span
             className="h-2 w-2 rounded-full"
