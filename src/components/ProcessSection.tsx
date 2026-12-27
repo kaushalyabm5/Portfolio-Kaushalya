@@ -344,7 +344,6 @@ export default function ProcessSection() {
 
         .process-navigation {
           padding: 0 0 25px;
-          border-bottom: 1px solid var(--process-border);
           margin-bottom: 20px;
         }
 

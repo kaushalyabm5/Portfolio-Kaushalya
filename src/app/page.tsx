@@ -4,6 +4,8 @@ import CtaSection from '@/components/CtaSection'
 import HomeHero from '@/components/HomeHero'
 import LatestProjectsSection from '@/components/LatestProjectsSection'
 import ProcessSection from '@/components/ProcessSection'
+import ToolsSection from '@/components/ToolsSection'
+import WhatIDoSection from '@/components/WhatIDoSection'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function HomePage() {
@@ -28,7 +30,11 @@ export default async function HomePage() {
 
       <AboutSection />
 
+      <WhatIDoSection />
+
       <ProcessSection />
+
+      <ToolsSection />
 
       <LatestProjectsSection projects={publishedProjects} />
 
