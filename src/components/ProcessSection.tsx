@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -37,7 +38,11 @@ const steps = [
       "I turn the plan into a clean design and build a responsive, functional website.",
     detail: "Bringing ideas to life",
     icon: Code2,
-    points: ["Clean visual design", "Responsive development", "Smooth functionality"],
+    points: [
+      "Clean visual design",
+      "Responsive development",
+      "Smooth functionality",
+    ],
   },
   {
     number: "04",
@@ -55,14 +60,22 @@ const steps = [
       "I review how your website performs, understand what can be improved, and help it grow.",
     detail: "Making things better",
     icon: TrendingUp,
-    points: ["Performance review", "Finding improvements", "Continuous growth"],
+    points: [
+      "Performance review",
+      "Finding improvements",
+      "Continuous growth",
+    ],
   },
 ];
 
 export default function ProcessSection() {
   const { mode } = useSystemMode();
+
   const [activeStep, setActiveStep] = useState(0);
+
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   const isKernel = mode === "kernel";
 
   useEffect(() => {
@@ -93,11 +106,24 @@ export default function ProcessSection() {
     return () => observer.disconnect();
   }, []);
 
+  // Keep the active tab visible on smaller screens.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 1024px)").matches) {
+      tabRefs.current[activeStep]?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    }
+  }, [activeStep]);
+
   const goToStep = (index: number) => {
     stepRefs.current[index]?.scrollIntoView({
       behavior: "smooth",
       block: "center",
     });
+
+    setActiveStep(index);
   };
 
   const currentStep = steps[activeStep];
@@ -109,9 +135,8 @@ export default function ProcessSection() {
       data-mode={mode}
       id="process"
     >
-      {/* Scroll track */}
       <div className="process-track">
-        {/* Invisible scroll triggers */}
+        {/* Scroll triggers */}
         <div className="process-triggers">
           {steps.map((step, index) => (
             <div
@@ -127,7 +152,6 @@ export default function ProcessSection() {
 
         {/* Sticky content */}
         <div className="process-sticky">
-          {/* Sticky heading */}
           <div className="process-sticky-heading">
             <h2 className="text-3xl sm:text-4xl font-normal tracking-tight text-white">
               The Process
@@ -135,12 +159,15 @@ export default function ProcessSection() {
           </div>
 
           <div className="process-content-wrapper">
-            {/* Step navigation */}
+            {/* Navigation */}
             <div className="process-navigation">
               <div className="process-tabs">
                 {steps.map((step, index) => (
                   <button
                     key={step.number}
+                    ref={(element) => {
+                      tabRefs.current[index] = element;
+                    }}
                     type="button"
                     onClick={() => goToStep(index)}
                     className={`process-tab ${
@@ -163,9 +190,8 @@ export default function ProcessSection() {
               </div>
             </div>
 
-            {/* Active step information */}
+            {/* Active step */}
             <div className="process-content" key={activeStep}>
-              {/* Left text content */}
               <div className="process-copy">
                 <span className="process-step-label">
                   STEP {currentStep.number}
@@ -194,7 +220,7 @@ export default function ProcessSection() {
                 </ul>
               </div>
 
-              {/* Right visual content */}
+              {/* Visual */}
               <div className="process-visual">
                 <div className="visual-orbit orbit-one" />
                 <div className="visual-orbit orbit-two" />
@@ -207,10 +233,7 @@ export default function ProcessSection() {
                   </span>
 
                   <div className="visual-icon">
-                    <ActiveIcon
-                      size={46}
-                      strokeWidth={1.3}
-                    />
+                    <ActiveIcon size={46} strokeWidth={1.3} />
                   </div>
 
                   <span className="visual-card-title">
@@ -244,48 +267,7 @@ export default function ProcessSection() {
           overflow: clip;
         }
 
-        /* Heading */
-
-        .process-heading {
-          max-width: 1200px;
-          margin: 0 auto 65px;
-          text-align: center;
-        }
-
-        .process-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          color: var(--process-accent);
-          font-family: var(--font-mono, monospace);
-          font-size: 11px;
-          letter-spacing: 0.18em;
-          margin-bottom: 20px;
-        }
-
-        .eyebrow-dot {
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: var(--process-accent);
-          box-shadow: 0 0 12px var(--process-accent);
-        }
-
-        .process-heading h2 {
-          margin: 0;
-          font-size: clamp(42px, 6vw, 76px);
-          font-weight: 600;
-          letter-spacing: -0.055em;
-          line-height: 1.05;
-        }
-
-        .process-heading p {
-          color: var(--process-muted);
-          font-size: 15px;
-          margin-top: 18px;
-        }
-
-        /* Scroll behavior */
+        /* Scroll track */
 
         .process-track {
           position: relative;
@@ -308,11 +290,25 @@ export default function ProcessSection() {
           pointer-events: none;
         }
 
-        .process-trigger:nth-child(1) { top: 0%; }
-        .process-trigger:nth-child(2) { top: 20%; }
-        .process-trigger:nth-child(3) { top: 40%; }
-        .process-trigger:nth-child(4) { top: 60%; }
-        .process-trigger:nth-child(5) { top: 80%; }
+        .process-trigger:nth-child(1) {
+          top: 0%;
+        }
+
+        .process-trigger:nth-child(2) {
+          top: 20%;
+        }
+
+        .process-trigger:nth-child(3) {
+          top: 40%;
+        }
+
+        .process-trigger:nth-child(4) {
+          top: 60%;
+        }
+
+        .process-trigger:nth-child(5) {
+          top: 80%;
+        }
 
         /* Sticky layout */
 
@@ -358,8 +354,6 @@ export default function ProcessSection() {
           gap: 8px;
         }
 
-        /* 3D step buttons */
-
         .process-tab {
           position: relative;
           display: flex;
@@ -380,6 +374,7 @@ export default function ProcessSection() {
           font-size: 12px;
           cursor: pointer;
           white-space: nowrap;
+          flex-shrink: 0;
           box-shadow:
             0 4px 0 rgba(0, 0, 0, 0.22),
             inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -467,8 +462,6 @@ export default function ProcessSection() {
           animation: content-enter 0.45s ease both;
         }
 
-        /* Left side: left-aligned, centered within its column */
-
         .process-copy {
           display: flex;
           flex-direction: column;
@@ -510,8 +503,6 @@ export default function ProcessSection() {
         .process-description {
           width: 100%;
           max-width: 490px;
-          margin-left: 0;
-          margin-right: auto;
           color: var(--process-muted);
           font-size: 15px;
           line-height: 1.9;
@@ -521,11 +512,9 @@ export default function ProcessSection() {
         .process-detail {
           display: flex;
           align-items: center;
-          justify-content: flex-start;
           gap: 12px;
           width: 100%;
           margin-top: 25px;
-          text-align: left;
           color: var(--process-text);
           font-size: 12px;
           font-weight: 500;
@@ -534,6 +523,7 @@ export default function ProcessSection() {
         .detail-line {
           width: 25px;
           height: 1px;
+          flex-shrink: 0;
           background: var(--process-accent);
         }
 
@@ -558,6 +548,7 @@ export default function ProcessSection() {
 
         .point-check {
           display: flex;
+          flex-shrink: 0;
           color: var(--process-accent);
         }
 
@@ -682,19 +673,102 @@ export default function ProcessSection() {
           opacity: 0.6;
         }
 
-        /* Tablet and mobile */
+        /* Tablet */
 
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
           .process-section {
-            padding: 90px 5% 60px;
+            padding: 100px 5% 65px;
           }
 
-          .process-heading {
-            margin-bottom: 40px;
+          .process-track {
+            height: 340vh;
           }
 
-          .process-heading p {
-            font-size: 13px;
+          .process-sticky {
+            top: 70px;
+            height: calc(100svh - 100px);
+            min-height: 580px;
+          }
+
+          /* Scrollable tabs */
+
+          .process-navigation {
+            width: 100%;
+            padding: 0 0 18px;
+            margin-bottom: 15px;
+          }
+
+          .process-tabs {
+            width: 100%;
+            max-width: 100%;
+            justify-content: flex-start;
+            flex-wrap: nowrap;
+            gap: 10px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 5px 4px 12px;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+          }
+
+          .process-tabs::-webkit-scrollbar {
+            display: none;
+          }
+
+          .process-tab {
+            flex: 0 0 auto;
+            scroll-snap-align: center;
+          }
+
+          /* Tablet content */
+
+          .process-content {
+            grid-template-columns: 1fr;
+            gap: 5px;
+            padding: 20px 3%;
+          }
+
+          .process-copy {
+            max-width: 600px;
+          }
+
+          .process-visual {
+            min-height: 210px;
+          }
+
+          .visual-card {
+            width: 175px;
+            min-height: 175px;
+          }
+
+          .visual-icon {
+            margin-bottom: 12px;
+          }
+
+          .visual-icon :global(svg) {
+            width: 36px;
+            height: 36px;
+          }
+
+          .visual-orbit {
+            width: 210px;
+            height: 210px;
+          }
+
+          .orbit-two {
+            width: 260px;
+            height: 260px;
+          }
+        }
+
+        /* Mobile */
+
+        @media (max-width: 600px) {
+          .process-section {
+            padding: 75px 5% 50px;
           }
 
           .process-track {
@@ -703,75 +777,82 @@ export default function ProcessSection() {
 
           .process-sticky {
             top: 65px;
-            height: calc(100svh - 90px);
-            min-height: 560px;
+            height: auto;
+            min-height: calc(100svh - 85px);
+            justify-content: center;
           }
 
           .process-sticky-heading {
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+          }
+
+          .process-sticky-heading h2 {
+            font-size: 30px;
           }
 
           .process-navigation {
-            padding-bottom: 15px;
-            margin-bottom: 15px;
+            padding-bottom: 12px;
+            margin-bottom: 10px;
           }
 
           .process-tabs {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            width: fit-content;
-            max-width: 100%;
-            margin: 0 auto;
-            gap: 6px;
+            gap: 8px;
+            padding: 5px 3px 12px;
           }
 
           .process-tab {
-            flex-direction: column;
-            justify-content: center;
-            gap: 5px;
-            min-height: 58px;
-            padding: 9px 8px;
+            min-height: 43px;
+            padding: 10px 13px;
+            gap: 7px;
+            border-radius: ${isKernel ? "6px" : "11px"};
+          }
+
+          .tab-number {
             font-size: 9px;
-            white-space: normal;
-            text-align: center;
           }
 
           .tab-title {
-            font-size: 9px;
-            line-height: 1.3;
+            font-size: 11px;
           }
 
           .process-content {
-            grid-template-columns: 1fr;
-            gap: 10px;
-            padding: 25px 3%;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+            padding: 15px 2% 0;
+            min-height: 0;
           }
 
           .process-copy {
-            max-width: 520px;
-            margin: 0 auto;
-            align-items: flex-start;
-            text-align: left;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+          }
+
+          .process-step-label {
+            font-size: 9px;
           }
 
           .process-copy h3 {
-            font-size: 36px;
+            font-size: 34px;
+            margin: 10px 0 13px;
           }
 
           .process-description {
+            max-width: 100%;
             font-size: 13px;
             line-height: 1.75;
           }
 
           .process-detail {
-            margin-top: 17px;
+            margin-top: 18px;
+            font-size: 11px;
           }
 
           .process-points {
-            margin-top: 16px;
-            gap: 8px 13px;
+            margin-top: 17px;
+            gap: 9px 14px;
           }
 
           .process-points li {
@@ -780,21 +861,29 @@ export default function ProcessSection() {
 
           .process-visual {
             min-height: 155px;
+            margin-top: 8px;
           }
 
           .visual-card {
-            width: 155px;
-            min-height: 145px;
+            width: 145px;
+            min-height: 135px;
             padding: 15px;
+            border-radius: ${isKernel ? "7px" : "20px"};
+          }
+
+          .visual-card-number {
+            top: 12px;
+            right: 14px;
+            font-size: 9px;
           }
 
           .visual-icon {
-            margin-bottom: 10px;
+            margin-bottom: 8px;
           }
 
           .visual-icon :global(svg) {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
           }
 
           .visual-card-title {
@@ -806,27 +895,56 @@ export default function ProcessSection() {
           }
 
           .visual-orbit {
-            width: 190px;
-            height: 190px;
+            width: 170px;
+            height: 170px;
           }
 
           .orbit-two {
-            width: 230px;
-            height: 230px;
+            width: 210px;
+            height: 210px;
+          }
+
+          .visual-glow {
+            width: 130px;
+            height: 130px;
+            filter: blur(50px);
+          }
+
+          .decoration-one {
+            top: 15%;
+            right: 20%;
+          }
+
+          .decoration-two {
+            bottom: 15%;
+            left: 20%;
           }
         }
 
         @media (max-width: 380px) {
           .process-copy h3 {
-            font-size: 31px;
+            font-size: 30px;
           }
 
-          .process-tab {
-            font-size: 8px;
+          .process-description {
+            font-size: 12px;
           }
 
-          .tab-title {
-            font-size: 8px;
+          .process-points {
+            gap: 8px 10px;
+          }
+
+          .process-points li {
+            font-size: 9px;
+          }
+
+          .process-visual {
+            min-height: 135px;
+          }
+
+          .visual-card {
+            width: 130px;
+            min-height: 125px;
           }
         }
 
@@ -837,6 +955,10 @@ export default function ProcessSection() {
 
           .process-tab {
             transition: none;
+          }
+
+          .process-tabs {
+            scroll-behavior: auto;
           }
         }
       `}</style>

@@ -1,8 +1,10 @@
 
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowUpRight,
+  ArrowLeft,
+  ArrowRight,
   Globe2,
   Layers3,
   LayoutDashboard,
@@ -218,6 +220,64 @@ function SystemVisual() {
 }
 
 export default function WhatIDoSection() {
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  // Update arrow button states based on scroll position
+  const updateScrollButtons = useCallback(() => {
+    const container = carouselRef.current;
+
+    if (!container) return;
+
+    const maxScroll = container.scrollWidth - container.clientWidth;
+
+    setCanScrollLeft(container.scrollLeft > 2);
+    setCanScrollRight(container.scrollLeft < maxScroll - 2);
+  }, []);
+
+  // Initialize and listen for scrolling / resizing
+  useEffect(() => {
+    const container = carouselRef.current;
+
+    if (!container) return;
+
+    updateScrollButtons();
+
+    container.addEventListener("scroll", updateScrollButtons, {
+      passive: true,
+    });
+
+    const resizeObserver = new ResizeObserver(updateScrollButtons);
+    resizeObserver.observe(container);
+
+    return () => {
+      container.removeEventListener("scroll", updateScrollButtons);
+      resizeObserver.disconnect();
+    };
+  }, [updateScrollButtons]);
+
+  // Scroll one card at a time
+  const scrollCarousel = (direction: "left" | "right") => {
+    const container = carouselRef.current;
+
+    if (!container) return;
+
+    const firstCard = container.firstElementChild as HTMLElement | null;
+
+    if (!firstCard) return;
+
+    const styles = window.getComputedStyle(container);
+    const gap = parseFloat(styles.columnGap) || 0;
+    const scrollAmount = firstCard.getBoundingClientRect().width + gap;
+
+    container.scrollBy({
+      left: direction === "right" ? scrollAmount : -scrollAmount,
+      behavior: "smooth",
+    });
+  };
+
   return (
     <section
       id="what-i-do"
@@ -226,56 +286,86 @@ export default function WhatIDoSection() {
       <div className="pointer-events-none absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-[var(--accent)] opacity-[0.035] blur-[120px]" />
 
       <div className="relative mx-auto max-w-6xl">
-        {/* Section heading */}
-        {/* Heading */}
+        {/* Section Heading */}
         <div className="mb-12 text-center">
-          
-
           <h2 className="text-3xl font-normal tracking-tight sm:text-4xl">
             What I Do
           </h2>
-
-        
         </div>
 
-        {/* Service cards */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {services.map((service) => {
-            const Icon = service.icon;
+        {/* Carousel Wrapper */}
+        <div className="relative">
 
-            return (
+          {/* Left Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollCarousel("left")}
+            disabled={!canScrollLeft}
+            aria-label="Previous services"
+            className="absolute -left-2 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-xl transition-all duration-200 hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:flex xl:hidden"
+          >
+            <ArrowLeft size={18} />
+          </button>
+
+          {/* Right Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollCarousel("right")}
+            disabled={!canScrollRight}
+            aria-label="Next services"
+            className="absolute -right-2 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-xl transition-all duration-200 hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:flex xl:hidden"
+          >
+            <ArrowRight size={18} />
+          </button>
+
+          {/* Service Cards */}
+          <div
+            ref={carouselRef}
+            onScroll={updateScrollButtons}
+            className="
+              flex gap-5 overflow-x-auto overscroll-x-contain
+              snap-x snap-mandatory scroll-smooth
+              pb-3
+              [scrollbar-width:none]
+              [&::-webkit-scrollbar]:hidden
+              sm:gap-6
+              xl:grid xl:grid-cols-3 xl:gap-8
+              xl:overflow-visible xl:pb-0
+              xl:snap-none
+            "
+          >
+            {services.map((service) => (
               <article
                 key={service.number}
-                className="group relative flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface)] p-3 shadow-[var(--shadow-3d)] backdrop-blur-xl transition-all duration-500 ease-out hover:-translate-y-2 hover:border-[var(--border-strong)] hover:shadow-[0_30px_70px_-20px_var(--glow-color),var(--shadow-3d)] sm:p-3.5"
+                className="
+                  group relative flex min-w-0 shrink-0 snap-center flex-col
+                  overflow-hidden rounded-[var(--radius-card)]
+                  border border-[var(--border-subtle)]
+                  bg-[var(--surface)] p-3
+                  shadow-[var(--shadow-3d)] backdrop-blur-xl
+                  transition-all duration-500 ease-out
+                  hover:-translate-y-2
+                  hover:border-[var(--border-strong)]
+                  hover:shadow-[0_30px_70px_-20px_var(--glow-color),var(--shadow-3d)]
+                  w-[88%]
+                  sm:w-[65%]
+                  md:w-[48%]
+                  xl:w-auto xl:shrink
+                  sm:p-3.5
+                "
               >
-                {/* Top card details */}
-                <div className="mb-2.5 flex items-center justify-between px-1">
-                  
-
-                
-                </div>
-
-                {/* Visual preview */}
+                {/* Visual Preview */}
                 <div className="relative h-40 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-black/20 sm:h-44">
                   {service.visual === "website" && <WebsiteVisual />}
                   {service.visual === "application" && <ApplicationVisual />}
                   {service.visual === "system" && <SystemVisual />}
                 </div>
 
-                {/* Card content */}
+                {/* Card Content */}
                 <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
-                  <div className="mb-2.5 flex items-center gap-2">
-                  
-                   
-                  </div>
-
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
-                      {service.title}
-                    </h3>
-
-                    
-                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
+                    {service.title}
+                  </h3>
 
                   <p className="mt-2.5 text-xs leading-6 text-[var(--text-muted)]">
                     {service.description}
@@ -293,11 +383,25 @@ export default function WhatIDoSection() {
                   </div>
                 </div>
 
-                {/* Bottom accent */}
+                {/* Bottom Accent */}
                 <div className="absolute bottom-0 left-5 right-5 h-px origin-left scale-x-0 bg-[var(--accent)] opacity-70 transition-transform duration-500 group-hover:scale-x-100" />
               </article>
-            );
-          })}
+            ))}
+          </div>
+        </div>
+
+        {/* Mobile Carousel Indicators */}
+        <div className="mt-5 flex items-center justify-center gap-2 xl:hidden">
+          {services.map((service, index) => (
+            <span
+              key={service.number}
+              className={`h-1 rounded-full transition-all duration-300 ${
+                index === 0
+                  ? "w-6 bg-[var(--accent)]"
+                  : "w-2 bg-[var(--border-strong)]"
+              }`}
+            />
+          ))}
         </div>
       </div>
     </section>

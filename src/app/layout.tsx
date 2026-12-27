@@ -2,6 +2,8 @@
 import type { Metadata } from "next";
 import { Poppins, JetBrains_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import Script from "next/script";
+
 import "./globals.css";
 
 import { ModeProvider } from "@/context/ModeContext";
@@ -26,31 +28,36 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: LayoutProps<"/">) {
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"
       data-mode="kernel"
+      suppressHydrationWarning
       className={`${poppins.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            try {
-              const saved = localStorage.getItem("kaushalya-system-mode");
-
-              document.documentElement.dataset.mode =
-                saved === "ambient" || saved === "kernel"
-                  ? saved
-                  : "kernel";
-            } catch {
-              document.documentElement.dataset.mode = "kernel";
-            }
-          `,
-        }}
-      />
-
       <body className="min-h-full flex flex-col">
+        {/* Initialize saved system mode before hydration */}
+        <Script
+          id="system-mode-init"
+          strategy="beforeInteractive"
+        >
+          {`
+            try {
+              const savedMode = localStorage.getItem("kaushalya-system-mode");
+
+              document.documentElement.setAttribute(
+                "data-mode",
+                savedMode === "ambient" ? "ambient" : "kernel"
+              );
+            } catch {
+              document.documentElement.setAttribute("data-mode", "kernel");
+            }
+          `}
+        </Script>
+
         <ModeProvider>
           <SiteShell>{children}</SiteShell>
         </ModeProvider>

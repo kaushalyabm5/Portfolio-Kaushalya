@@ -44,7 +44,7 @@ function formatLocationFromTimeZone(tz: string): string {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { mode, setMode, setInspectorOpen } = useSystemMode();
+  const { mode, setMode } = useSystemMode();
 
   const supabase = createClient();
 
@@ -192,7 +192,7 @@ export default function Navbar() {
     return () => clearInterval(timer);
   }, [timeZone]);
 
-  // Close Mobile Menu on Navigation
+  // Close Menus on Navigation
   useEffect(() => {
     setMobileOpen(false);
     setProfileMenuOpen(false);
@@ -246,7 +246,10 @@ export default function Navbar() {
 
   // Authentication Button / Profile Dropdown
   const AuthButton = ({ mobile = false }: { mobile?: boolean }) => (
-    <div className="relative inline-flex" ref={profileMenuRef}>
+    <div
+      className="relative inline-flex"
+      ref={profileMenuRef}
+    >
       {!userEmail ? (
         <button
           type="button"
@@ -255,22 +258,21 @@ export default function Navbar() {
           title="Sign in with Google"
           className={
             mobile
-              ? "cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
+              ? "cursor-pointer slab-3d-elevated inline-flex items-center justify-center h-11 w-11 disabled:opacity-50"
               : "cursor-pointer slab-3d inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap hover:brightness-110 active:translate-y-[1px] disabled:opacity-50"
           }
           style={{
-            color: mobile
-              ? "var(--accent-contrast)"
-              : "var(--text-primary)",
-            backgroundColor: mobile ? "var(--accent)" : undefined,
+            color: "var(--text-primary)",
             borderRadius: "var(--radius-pill)",
           }}
         >
           <LogIn className="h-4 w-4 opacity-80" />
 
-          <span>
-            {authLoading ? "Please wait..." : "Sign In"}
-          </span>
+          {!mobile && (
+            <span>
+              {authLoading ? "Please wait..." : "Sign In"}
+            </span>
+          )}
         </button>
       ) : (
         <>
@@ -284,24 +286,23 @@ export default function Navbar() {
             title="Account menu"
             className={`cursor-pointer inline-flex items-center justify-center gap-2 transition-all hover:brightness-110 active:translate-y-[1px] disabled:opacity-50 ${
               mobile
-                ? "px-3 py-2"
+                ? "slab-3d-elevated h-11 w-11"
                 : "slab-3d px-3.5 py-2.5"
             }`}
             style={{
-              color: mobile
-                ? "var(--accent-contrast)"
-                : "var(--text-primary)",
-              backgroundColor: mobile ? "var(--accent)" : undefined,
+              color: "var(--text-primary)",
               borderRadius: "var(--radius-pill)",
             }}
           >
             <UserRound className="h-4 w-4" />
 
-            <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                profileMenuOpen ? "rotate-180" : ""
-              }`}
-            />
+            {!mobile && (
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  profileMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            )}
           </button>
 
           {/* Profile Dropdown */}
@@ -383,6 +384,7 @@ export default function Navbar() {
   return (
     <header className="fixed top-4 inset-x-0 z-50 px-4 sm:px-6 [perspective:1200px]">
       <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
+
         {/* Main Navigation */}
         <nav
           aria-label="Primary Navigation"
@@ -435,10 +437,9 @@ export default function Navbar() {
               href="/portfolio"
               className="cursor-pointer px-3 py-1.5 hover:text-white transition-colors"
               style={{
-                color:
-                  pathname.startsWith("/portfolio")
-                    ? "var(--accent)"
-                    : undefined,
+                color: pathname.startsWith("/portfolio")
+                  ? "var(--accent)"
+                  : undefined,
               }}
             >
               Portfolio
@@ -492,104 +493,98 @@ export default function Navbar() {
           <AuthButton />
         </div>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label="Toggle menu"
-          className="cursor-pointer slab-3d-elevated md:hidden inline-flex items-center justify-center h-11 w-11"
-          style={{
-            color: "var(--text-primary)",
-            borderRadius: "var(--radius-pill)",
-          }}
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
-        </button>
-      </div>
+        {/* Mobile and Tablet Actions */}
+        <div className="md:hidden flex items-center gap-2">
+          {/* Sign In / Profile - Left of Menu */}
+          <AuthButton mobile />
 
-      {/* Mobile Navigation */}
-      {mobileOpen && (
-        <div
-          className="slab-3d-elevated md:hidden mx-auto mt-2.5 max-w-7xl p-4 space-y-3"
-          style={{ borderRadius: "var(--radius-card)" }}
-        >
-          {/* Location + Clock */}
-          <div className="flex items-center justify-between px-3 py-2 text-xs rounded-lg bg-white/5">
-            <span className="inline-flex items-center gap-1.5">
-              <Globe
-                className="h-3.5 w-3.5"
-                style={{ color: "var(--accent)" }}
-              />
-
-              {locationLabel}
-            </span>
-
-            <span className="tabular-nums font-mono">
-              {timeText || "3:52:00 PM"}
-            </span>
-          </div>
-
-          {/* Navigation Links */}
-          <div className="flex flex-col gap-1 text-sm">
-            <Link
-              href="/"
-              className="cursor-pointer px-3 py-2.5 hover:bg-white/10"
-            >
-              Home
-            </Link>
-
-            <Link
-              href="/portfolio"
-              className="cursor-pointer px-3 py-2.5 hover:bg-white/10"
-            >
-              Works / Portfolio
-            </Link>
-
-            <Link
-              href="/#about"
-              className="cursor-pointer px-3 py-2.5 hover:bg-white/10"
-            >
-              About
-            </Link>
-
-            <Link
-              href="/#faq"
-              className="cursor-pointer px-3 py-2.5 hover:bg-white/10"
-            >
-              FAQ
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                setInspectorOpen(true);
-              }}
-              className="cursor-pointer flex items-center justify-between px-3 py-2.5 text-left hover:bg-white/10"
-            >
-              <span>Command Inspector</span>
-              <span className="font-mono text-xs opacity-70">⌘K</span>
-            </button>
-          </div>
-
-          {/* Mobile Actions */}
-          <div
-            className="pt-3 flex items-center justify-between gap-2"
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            className="cursor-pointer slab-3d-elevated inline-flex items-center justify-center h-11 w-11 overflow-hidden"
             style={{
-              borderTop: "1px solid var(--border-subtle)",
+              color: "var(--text-primary)",
+              borderRadius: "var(--radius-pill)",
             }}
           >
-            <ModeSwitcher compact />
+            <span className="transition-transform duration-300 ease-out">
+              {mobileOpen ? (
+                <X className="h-5 w-5 rotate-90 transition-transform duration-300" />
+              ) : (
+                <Menu className="h-5 w-5 rotate-0 transition-transform duration-300" />
+              )}
+            </span>
+          </button>
+        </div>
+      </div>
 
-            <AuthButton mobile />
+      {/* Animated Mobile Navigation */}
+      <div
+        id="mobile-navigation"
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
+        className={`md:hidden grid transition-[grid-template-rows,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileOpen
+            ? "grid-rows-[1fr] translate-y-0 scale-100 opacity-100"
+            : "grid-rows-[0fr] -translate-y-2 scale-[0.98] opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div
+            className="slab-3d-elevated mt-2.5 p-4 space-y-3"
+            style={{
+              borderRadius: "var(--radius-card)",
+            }}
+          >
+            {/* Location + Clock */}
+            <div className="flex items-center justify-between px-3 py-2 text-xs rounded-lg bg-white/5">
+              <span className="inline-flex items-center gap-1.5">
+                <Globe
+                  className="h-3.5 w-3.5"
+                  style={{ color: "var(--accent)" }}
+                />
+
+                {locationLabel}
+              </span>
+
+              <span className="tabular-nums font-mono">
+                {timeText || "3:52:00 PM"}
+              </span>
+            </div>
+
+            {/* Navigation Links */}
+            <div className="flex flex-col gap-1 text-sm">
+              <Link
+                href="/"
+                className="cursor-pointer rounded-lg px-3 py-2.5 transition-colors duration-200 hover:bg-white/10"
+              >
+                Home
+              </Link>
+
+              <Link
+                href="/portfolio"
+                className="cursor-pointer rounded-lg px-3 py-2.5 transition-colors duration-200 hover:bg-white/10"
+              >
+                Portfolio
+              </Link>
+            </div>
+
+            {/* Mobile Actions */}
+            <div
+              className="pt-3 flex items-center justify-between gap-2"
+              style={{
+                borderTop: "1px solid var(--border-subtle)",
+              }}
+            >
+              <ModeSwitcher compact />
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

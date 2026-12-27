@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Terminal } from "lucide-react";
 import { useSystemMode } from "@/context/ModeContext";
@@ -23,9 +24,11 @@ export default function HomeHero({ projects }: HomeHeroProps) {
   const { mode, setInspectorOpen } = useSystemMode();
   const isKernel = mode === "kernel";
 
+  const carouselRef = useRef<HTMLDivElement>(null);
+
   return (
     <section
-      className="relative min-h-screen w-full px-6 pt-28 pb-16 flex items-center justify-center"
+      className="relative lg:min-h-screen w-full overflow-x-clip px-6 pt-28 pb-16 flex items-center justify-center"
       style={{
         backgroundColor: "transparent",
         color: "var(--text-primary)",
@@ -38,7 +41,7 @@ export default function HomeHero({ projects }: HomeHeroProps) {
         className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.82)_100%)]"
       />
 
-      <div className="relative z-10 mx-auto max-w-4xl w-full flex flex-col items-center text-center space-y-8 [perspective:1400px]">
+      <div className="relative z-10 mx-auto max-w-4xl w-full min-w-0 flex flex-col items-center text-center space-y-8 [perspective:1400px]">
         <h1 className="text-4xl sm:text-6xl md:text-[3.8rem] font-semibold tracking-tight leading-[1.04]">
           {isKernel ? "Building Digital Systems." : "Building Digital Systems."}
         </h1>
@@ -80,7 +83,8 @@ export default function HomeHero({ projects }: HomeHeroProps) {
           </button>
         </div>
 
-        <div className="w-full max-w-3xl pt-4 text-left space-y-3">
+        {/* Latest Projects */}
+        <div className="w-full max-w-3xl min-w-0 pt-4 text-left space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2
               className="text-xs font-medium uppercase tracking-[0.18em]"
@@ -98,12 +102,35 @@ export default function HomeHero({ projects }: HomeHeroProps) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          {/* Touch Swipe Carousel */}
+          <div
+            ref={carouselRef}
+            className="
+              w-full min-w-0
+              flex gap-3.5
+              overflow-x-auto overflow-y-hidden
+              overscroll-x-contain
+              snap-x snap-mandatory
+              scroll-smooth
+              pb-2
+              [scrollbar-width:none]
+              [&::-webkit-scrollbar]:hidden
+              sm:gap-4
+              xl:grid xl:grid-cols-3 xl:gap-3.5
+              xl:overflow-visible xl:pb-0
+              xl:snap-none
+            "
+          >
             {projects.map((project, index) => (
               <Tilt3DSurface
                 key={project.id}
                 depth={16}
-                className="slab-3d p-4"
+                className="
+                  slab-3d p-4
+                  w-[88%] shrink-0 snap-center
+                  sm:w-[48%]
+                  xl:w-auto xl:shrink
+                "
                 style={{ borderRadius: "var(--radius-card)" }}
               >
                 <Link
@@ -125,7 +152,9 @@ export default function HomeHero({ projects }: HomeHeroProps) {
                     className="text-xs leading-snug"
                     style={{ color: "var(--text-muted)" }}
                   >
-                    {project.short_description || project.category || "Selected project"}
+                    {project.short_description ||
+                      project.category ||
+                      "Selected project"}
                   </p>
                 </Link>
               </Tilt3DSurface>

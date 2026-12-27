@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +26,10 @@ export default function LatestProjectsSection({
   const isKernel = mode === "kernel";
 
   const sectionRef = useRef<HTMLElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
+
   const [visible, setVisible] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -45,10 +49,70 @@ export default function LatestProjectsSection({
     return () => observer.disconnect();
   }, []);
 
+  // Detect the currently visible project
+  useEffect(() => {
+    const container = carouselRef.current;
+    if (!container || projects.length === 0) return;
+
+    const updateActiveIndex = () => {
+      const cards = Array.from(container.children) as HTMLElement[];
+
+      if (!cards.length) return;
+
+      const containerLeft = container.getBoundingClientRect().left;
+
+      let closestIndex = 0;
+      let closestDistance = Infinity;
+
+      cards.forEach((card, index) => {
+        const distance = Math.abs(
+          card.getBoundingClientRect().left - containerLeft
+        );
+
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = index;
+        }
+      });
+
+      setActiveIndex(closestIndex);
+    };
+
+    container.addEventListener("scroll", updateActiveIndex, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", updateActiveIndex);
+    updateActiveIndex();
+
+    return () => {
+      container.removeEventListener("scroll", updateActiveIndex);
+      window.removeEventListener("resize", updateActiveIndex);
+    };
+  }, [projects.length]);
+
+  // Navigate to a selected project
+  const goToProject = (index: number) => {
+    const container = carouselRef.current;
+    if (!container) return;
+
+    const card = container.children[index] as HTMLElement | undefined;
+    if (!card) return;
+
+    container.scrollTo({
+      left: card.offsetLeft - container.offsetLeft,
+      behavior: "smooth",
+    });
+
+    setActiveIndex(index);
+  };
+
   const accent = isKernel ? "#00ff88" : "#7dd3fc";
+
   const accentSoft = isKernel
     ? "rgba(0, 255, 136, 0.14)"
     : "rgba(125, 211, 252, 0.14)";
+
   const glowColor = isKernel
     ? "rgba(0, 255, 136, 0.28)"
     : "rgba(125, 211, 252, 0.26)";
@@ -57,24 +121,26 @@ export default function LatestProjectsSection({
     <section
       id="projects"
       ref={sectionRef}
-      className="relative w-full bg-transparent py-28 px-6 text-[#f5f5f5]"
+      className="relative w-full overflow-x-clip bg-transparent px-6 py-28 text-[#f5f5f5]"
     >
       <div
-        className={`mx-auto max-w-6xl transition-all duration-700 ease-out ${
-          visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+        className={`mx-auto w-full max-w-6xl transition-all duration-700 ease-out ${
+          visible
+            ? "translate-y-0 opacity-100"
+            : "translate-y-6 opacity-0"
         }`}
       >
-        {/* Header + 3D Button */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        {/* Header */}
+        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-2">
-            <h2 className="text-3xl sm:text-4xl font-normal tracking-tight text-white">
+            <h2 className="text-3xl font-normal tracking-tight text-white sm:text-4xl">
               Latest Projects
             </h2>
           </div>
 
           <Link
             href="/portfolio"
-            className="slab-3d cursor-pointer group inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
+            className="slab-3d group inline-flex cursor-pointer items-center justify-center gap-2 px-6 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
             style={{
               borderRadius: "var(--radius-pill, 9999px)",
               background: `linear-gradient(180deg, ${accentSoft} 0%, rgba(10, 10, 10, 0.92) 100%)`,
@@ -91,26 +157,56 @@ export default function LatestProjectsSection({
           </Link>
         </div>
 
-        {/* Latest Published Project Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Projects Carousel */}
+        <div
+          ref={carouselRef}
+          className="
+            flex w-full min-w-0 gap-4
+            overflow-x-auto overflow-y-hidden
+            overscroll-x-contain
+            snap-x snap-mandatory scroll-smooth
+            [scrollbar-width:none]
+            [&::-webkit-scrollbar]:hidden
+            sm:gap-5
+            lg:grid lg:grid-cols-3
+            lg:overflow-visible
+            lg:snap-none
+          "
+        >
           {projects.map((project) => {
-            const tag =
-              project.technologies?.length
-                ? project.technologies.join(" · ")
-                : project.category || "Project";
+            const tag = project.technologies?.length
+              ? project.technologies.join(" · ")
+              : project.category || "Project";
 
             return (
               <Link
                 key={project.id}
                 href={`/portfolio/${project.slug}`}
-                className="group relative overflow-hidden rounded-2xl bg-[#090909]/85 backdrop-blur-md border border-white/10 transition-all duration-300 hover:-translate-y-1"
-                style={{ borderColor: "rgba(255,255,255,0.1)" }}
+                className="
+                  group relative block w-[88%] shrink-0
+                  snap-start overflow-hidden
+                  border border-white/10
+                  bg-[#090909]/85 backdrop-blur-md
+                  transition-all duration-300
+                  hover:-translate-y-1
+                  sm:w-[65%]
+                  md:w-[48%]
+                  lg:w-auto lg:shrink
+                "
+                style={{
+                  borderRadius: isKernel
+                    ? "8px"
+                    : "var(--radius-card, 16px)",
+                  borderColor: "rgba(255,255,255,0.1)",
+                }}
               >
+                {/* Project Image */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-950">
                   {project.cover_image_url ? (
                     <img
                       src={project.cover_image_url}
                       alt={project.title}
+                      loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
@@ -122,12 +218,14 @@ export default function LatestProjectsSection({
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent opacity-80" />
                 </div>
 
+                {/* Project Details */}
                 <div className="flex items-center justify-between gap-3 p-4">
-                  <div>
-                    <h3 className="text-base font-semibold text-white group-hover:opacity-95">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-semibold text-white group-hover:opacity-95">
                       {project.title}
                     </h3>
-                    <p className="text-xs font-mono text-neutral-400 mt-0.5">
+
+                    <p className="mt-0.5 line-clamp-1 text-xs font-mono text-neutral-400">
                       {tag}
                     </p>
                   </div>
@@ -141,6 +239,38 @@ export default function LatestProjectsSection({
             );
           })}
         </div>
+
+        {/* Pagination */}
+        {projects.length > 1 && (
+          <div className="mt-7 flex items-center justify-center gap-2 lg:hidden">
+            {projects.map((project, index) => (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => goToProject(index)}
+                aria-label={`Go to project ${index + 1}`}
+                aria-current={activeIndex === index ? "true" : undefined}
+                className="flex h-6 items-center justify-center"
+              >
+                <span
+                  className="block rounded-full transition-all duration-300"
+                  style={{
+                    width: activeIndex === index ? "24px" : "6px",
+                    height: "6px",
+                    background:
+                      activeIndex === index
+                        ? accent
+                        : "rgba(255,255,255,0.25)",
+                    boxShadow:
+                      activeIndex === index
+                        ? `0 0 10px ${glowColor}`
+                        : "none",
+                  }}
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
