@@ -3,6 +3,7 @@ import AboutSection from '@/components/AboutSection'
 import CtaSection from '@/components/CtaSection'
 import HomeHero from '@/components/HomeHero'
 import LatestProjectsSection from '@/components/LatestProjectsSection'
+import ProcessSection from '@/components/ProcessSection'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function HomePage() {
@@ -26,6 +27,8 @@ export default async function HomePage() {
       <HomeHero projects={publishedProjects.slice(0, 3)} />
 
       <AboutSection />
+
+      <ProcessSection />
 
       <LatestProjectsSection projects={publishedProjects} />
 
