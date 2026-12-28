@@ -57,7 +57,9 @@ export default function Navbar() {
   const [authLoading, setAuthLoading] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
-  const profileMenuRef = useRef<HTMLDivElement>(null);
+  // Separate refs for desktop and mobile profile menus
+  const desktopProfileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileProfileMenuRef = useRef<HTMLDivElement>(null);
 
   // Google Authentication State
   useEffect(() => {
@@ -97,10 +99,15 @@ export default function Navbar() {
   // Close Profile Dropdown When Clicking Outside
   useEffect(() => {
     const handleOutsideClick = (event: PointerEvent) => {
-      if (
-        profileMenuRef.current &&
-        !profileMenuRef.current.contains(event.target as Node)
-      ) {
+      const target = event.target as Node;
+
+      const isInsideDesktop =
+        desktopProfileMenuRef.current?.contains(target);
+
+      const isInsideMobile =
+        mobileProfileMenuRef.current?.contains(target);
+
+      if (!isInsideDesktop && !isInsideMobile) {
         setProfileMenuOpen(false);
       }
     };
@@ -112,35 +119,53 @@ export default function Navbar() {
     };
   }, []);
 
-  // Google Sign In / Sign Out
-  const handleAuth = async () => {
+  // Google Sign In
+  const handleSignIn = async () => {
     if (authLoading) return;
 
     setAuthLoading(true);
 
     try {
-      if (userEmail) {
-        const { error } = await supabase.auth.signOut();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
 
-        if (error) {
-          console.error("Sign out failed:", error.message);
-        } else {
-          setProfileMenuOpen(false);
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo: `${window.location.origin}/auth/callback`,
-          },
-        });
-
-        if (error) {
-          console.error("Google sign in failed:", error.message);
-        }
+      if (error) {
+        console.error("Google sign in failed:", error.message);
       }
     } catch (error) {
       console.error("Authentication error:", error);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Google Sign Out
+  const handleSignOut = async () => {
+    if (authLoading) return;
+
+    setAuthLoading(true);
+
+    try {
+      const { error } = await supabase.auth.signOut({
+        scope: "local",
+      });
+
+      if (error) {
+        console.error("Sign out failed:", error.message);
+        return;
+      }
+
+      // Immediately update Navbar UI
+      setUserEmail(null);
+      setProfileMenuOpen(false);
+      setMobileOpen(false);
+
+    } catch (error) {
+      console.error("Sign out error:", error);
     } finally {
       setAuthLoading(false);
     }
@@ -248,12 +273,12 @@ export default function Navbar() {
   const AuthButton = ({ mobile = false }: { mobile?: boolean }) => (
     <div
       className="relative inline-flex"
-      ref={profileMenuRef}
+      ref={mobile ? mobileProfileMenuRef : desktopProfileMenuRef}
     >
       {!userEmail ? (
         <button
           type="button"
-          onClick={handleAuth}
+          onClick={handleSignIn}
           disabled={authLoading}
           title="Sign in with Google"
           className={
@@ -357,7 +382,7 @@ export default function Navbar() {
               {/* Sign Out */}
               <button
                 type="button"
-                onClick={handleAuth}
+                onClick={handleSignOut}
                 disabled={authLoading}
                 className="cursor-pointer flex w-full items-center gap-2.5 px-3 py-2.5 text-sm font-medium transition-colors hover:bg-white/10 disabled:opacity-50"
                 style={{
@@ -495,10 +520,8 @@ export default function Navbar() {
 
         {/* Mobile and Tablet Actions */}
         <div className="md:hidden flex items-center gap-2">
-          {/* Sign In / Profile - Left of Menu */}
           <AuthButton mobile />
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
