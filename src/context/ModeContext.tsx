@@ -7,93 +7,116 @@ import {
   useContext,
   useEffect,
   useState,
-  ReactNode,
+  type ReactNode,
 } from "react";
 
 export type SystemMode = "ambient" | "kernel";
 
-interface ModeContextValue {
+type ModeContextType = {
   mode: SystemMode;
   setMode: (mode: SystemMode) => void;
   toggleMode: () => void;
-  isTransitioning: boolean;
   inspectorOpen: boolean;
   setInspectorOpen: (open: boolean) => void;
-}
+};
 
-const ModeContext = createContext<ModeContextValue | null>(null);
+const ModeContext = createContext<ModeContextType | undefined>(undefined);
+
 const STORAGE_KEY = "kaushalya-system-mode";
 
 export function ModeProvider({ children }: { children: ReactNode }) {
-  const [mode, setModeState] = useState<SystemMode>("kernel");
-  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [mode, setModeState] = useState<SystemMode>("ambient");
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [isReady, setIsReady] = useState(false);
 
-  const applyModeToDom = useCallback((nextMode: SystemMode) => {
+  const applyMode = useCallback((nextMode: SystemMode) => {
     document.documentElement.dataset.mode = nextMode;
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, nextMode);
-    } catch {
-      // ignore storage errors
-    }
   }, []);
-
-  useEffect(() => {
-    let initial: SystemMode = "kernel";
-
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-
-      if (saved === "ambient" || saved === "kernel") {
-        initial = saved;
-      }
-    } catch {
-      // ignore storage errors
-    }
-
-    setModeState(initial);
-    applyModeToDom(initial);
-  }, [applyModeToDom]);
 
   const setMode = useCallback(
     (nextMode: SystemMode) => {
       if (nextMode === mode) return;
 
-      setIsTransitioning(true);
+      document.documentElement.dataset.mode = nextMode;
+      document.documentElement.classList.add("mode-transitioning");
 
-      setTimeout(() => {
-        setModeState(nextMode);
-        applyModeToDom(nextMode);
-      }, 130);
+      setModeState(nextMode);
 
-      setTimeout(() => {
-        setIsTransitioning(false);
+      try {
+        localStorage.setItem(STORAGE_KEY, nextMode);
+      } catch {
+        // Continue even if localStorage is unavailable.
+      }
+
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("mode-transitioning");
       }, 320);
     },
-    [mode, applyModeToDom]
+    [mode]
   );
 
   const toggleMode = useCallback(() => {
     setMode(mode === "ambient" ? "kernel" : "ambient");
   }, [mode, setMode]);
 
+  // Load saved theme preference
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setInspectorOpen((prev) => !prev);
-      } else if (e.altKey && e.key.toLowerCase() === "m") {
-        e.preventDefault();
+    let initial: SystemMode = "ambient";
+
+    try {
+      const savedMode = localStorage.getItem(STORAGE_KEY);
+
+      if (savedMode === "ambient" || savedMode === "kernel") {
+        initial = savedMode;
+      }
+    } catch {
+      initial = "ambient";
+    }
+
+    setModeState(initial);
+    applyMode(initial);
+    setIsReady(true);
+  }, [applyMode]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+
+      const isTyping =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable;
+
+      if (isTyping) return;
+
+      // Ctrl / Cmd + K: Open command inspector
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "k"
+      ) {
+        event.preventDefault();
+        setInspectorOpen((current) => !current);
+      }
+
+      // Alt + M: Toggle theme
+      if (event.altKey && event.key.toLowerCase() === "m") {
+        event.preventDefault();
         toggleMode();
-      } else if (e.key === "Escape") {
+      }
+
+      // Escape: Close inspector
+      if (event.key === "Escape") {
         setInspectorOpen(false);
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
 
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [toggleMode]);
 
   return (
@@ -102,34 +125,29 @@ export function ModeProvider({ children }: { children: ReactNode }) {
         mode,
         setMode,
         toggleMode,
-        isTransitioning,
         inspectorOpen,
         setInspectorOpen,
       }}
     >
       {children}
 
+      {/* Theme transition overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[55] transition-opacity duration-200"
-        style={{
-          opacity: isTransitioning ? 0.55 : 0,
-          background:
-            mode === "kernel"
-              ? "radial-gradient(circle at center, rgba(0,255,136,0.12), #020304 75%)"
-              : "radial-gradient(circle at center, rgba(125,211,252,0.14), #07080c 75%)",
-        }}
+        className="mode-transition-overlay pointer-events-none fixed inset-0 z-[9998]"
       />
     </ModeContext.Provider>
   );
 }
 
 export function useSystemMode() {
-  const ctx = useContext(ModeContext);
+  const context = useContext(ModeContext);
 
-  if (!ctx) {
-    throw new Error("useSystemMode must be used inside ModeProvider");
+  if (!context) {
+    throw new Error(
+      "useSystemMode must be used inside a ModeProvider"
+    );
   }
 
-  return ctx;
+  return context;
 }

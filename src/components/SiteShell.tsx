@@ -25,6 +25,7 @@ export default function SiteShell({
   // Public portfolio layout.
   return (
     <>
+    
       <SmoothScroll />
       <Navbar />
       <KernelInspector />

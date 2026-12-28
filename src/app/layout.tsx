@@ -34,26 +34,25 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-mode="kernel"
+      data-mode="ambient"
       suppressHydrationWarning
       className={`${poppins.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* Initialize saved system mode before hydration */}
-        <Script
-          id="system-mode-init"
-          strategy="beforeInteractive"
-        >
+        <Script id="system-mode-init" strategy="beforeInteractive">
           {`
             try {
               const savedMode = localStorage.getItem("kaushalya-system-mode");
 
               document.documentElement.setAttribute(
                 "data-mode",
-                savedMode === "ambient" ? "ambient" : "kernel"
+                savedMode === "kernel" ? "kernel" : "ambient"
               );
             } catch {
-              document.documentElement.setAttribute("data-mode", "kernel");
+              document.documentElement.setAttribute(
+                "data-mode",
+                "ambient"
+              );
             }
           `}
         </Script>
