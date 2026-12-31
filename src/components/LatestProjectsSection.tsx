@@ -149,7 +149,7 @@ export default function LatestProjectsSection({
               boxShadow: `0 10px 26px -10px ${glowColor}, inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 rgba(0, 0, 0, 0.85)`,
             }}
           >
-            <span>Go to Portfolio</span>
+            <span>View All Projects</span>
             <ArrowUpRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               style={{ color: accent }}
